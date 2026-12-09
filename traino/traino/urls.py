@@ -34,6 +34,8 @@ urlpatterns = [
     path('eliminar-equipo/', views.eliminar_equipo, name='eliminar_equipo'),
     #panel admin editar jugador
     path('editar_jugador_admin/', views.editar_jugador_admin, name='editar_jugador_admin'),
+    path('crear-usuario-admin/', views.crear_usuario_admin, name='crear_usuario_admin'),
+    path('eliminar-usuario-admin/', views.eliminar_usuario_admin, name='eliminar_usuario_admin'),
 
     path('google-login/', views.google_login, name='google_login'),
 

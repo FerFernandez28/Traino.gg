@@ -138,7 +138,7 @@ def home(request):
             historial_asistencias.append(item)
 
     # pandas en home
-    todos_los_jugadores = Player.objects.select_related('user').all()
+    todos_los_jugadores = Player.objects.select_related('user').filter(user__role_type='player')
     jugador_actual = None
 
     if usuario.role_type == 'player':
@@ -146,12 +146,14 @@ def home(request):
     else:
         player_id = request.GET.get('player_id')
         if player_id:
-            jugador_actual = Player.objects.filter(id=player_id).first()
+            jugador_actual = Player.objects.filter(id=player_id, user__role_type='player').first()
         else:
             for p in todos_los_jugadores:
                 if MatchPerformance.objects.filter(player=p).exists():
                     jugador_actual = p
                     break
+            if not jugador_actual:
+                jugador_actual = todos_los_jugadores.first()
 
     sin_datos = True
     kd_general = winrate_general = hs_promedio = total_fk = total_clutches = 0
@@ -247,6 +249,8 @@ def home(request):
         return render(request, 'dashboard_player.html', context)
         
     else:
+        context['mensaje_exito'] = request.session.pop('mensaje_exito', None)
+        context['mensaje_error'] = request.session.pop('mensaje_error', None)
         context['players'] = User.objects.filter(role_type='player')
         context['coaches'] = User.objects.filter(role_type='coach')
         context['equipos'] = CompetitiveTeam2026.objects.all().order_by('global_rank')
@@ -563,7 +567,75 @@ def editar_jugador_admin(request):
             
     return redirect('/home')
 
+@require_POST
+def crear_usuario_admin(request):
+    admin_id = request.POST.get('admin_id') or request.session.get('usuario_id')
+    nombre_web = request.POST.get('name', '').strip()
+    username_web = request.POST.get('username', '').strip()
+    email_web = request.POST.get('email', '').strip()
+    password_web = request.POST.get('password', '').strip()
+    role_web = request.POST.get('role_type', 'player')
 
+    if not nombre_web or not username_web or not email_web or not password_web:
+        request.session['mensaje_error'] = "Todos los campos son obligatorios para dar de alta un usuario."
+        return redirect(f'/home?usuario_id={admin_id}' if admin_id else 'home')
+
+    if len(password_web) < 4:
+        request.session['mensaje_error'] = "La contraseña debe tener al menos 4 caracteres."
+        return redirect(f'/home?usuario_id={admin_id}' if admin_id else 'home')
+
+    if User.objects.filter(username=username_web).exists():
+        request.session['mensaje_error'] = f"El Tag/Username '{username_web}' ya está en uso."
+        return redirect(f'/home?usuario_id={admin_id}' if admin_id else 'home')
+
+    if User.objects.filter(email=email_web).exists():
+        request.session['mensaje_error'] = f"El correo '{email_web}' ya está registrado."
+        return redirect(f'/home?usuario_id={admin_id}' if admin_id else 'home')
+
+    try:
+        nuevo_usuario = User.objects.create(
+            name=nombre_web,
+            username=username_web,
+            email=email_web,
+            password=make_password(password_web),
+            role_type=role_web
+        )
+
+        rol_inicial = 'A Definir' if role_web == 'player' else 'Estratega'
+        Player.objects.create(
+            position_role=rol_inicial,
+            team_name='9z Team',
+            user=nuevo_usuario
+        )
+
+        request.session['mensaje_exito'] = f"Usuario '{username_web}' creado con éxito."
+    except Exception as e:
+        request.session['mensaje_error'] = f"Error al crear usuario: {str(e)}"
+
+    return redirect(f'/home?usuario_id={admin_id}' if admin_id else 'home')
+
+
+@require_POST
+def eliminar_usuario_admin(request):
+    usuario_id = request.POST.get('usuario_id')
+    admin_id = request.POST.get('admin_id') or request.session.get('usuario_id')
+
+    if usuario_id:
+        try:
+            if str(usuario_id) == str(admin_id):
+                request.session['mensaje_error'] = "No podés eliminar tu propia cuenta de administrador."
+            else:
+                usuario_borrar = User.objects.filter(id=usuario_id).first()
+                if usuario_borrar:
+                    nombre_usuario = usuario_borrar.username
+                    usuario_borrar.delete()
+                    request.session['mensaje_exito'] = f"Usuario '{nombre_usuario}' eliminado correctamente."
+        except Exception as e:
+            request.session['mensaje_error'] = f"Error al eliminar usuario: {str(e)}"
+
+    return redirect(f'/home?usuario_id={admin_id}' if admin_id else 'home')
+
+    
 @csrf_exempt
 def google_login(request):
     if request.method == 'POST':
@@ -699,7 +771,7 @@ def dashboard_stats(request):
     usuario_id = request.session.get('usuario_id') or request.GET.get('usuario_id')
     usuario = User.objects.filter(id=usuario_id).first() if usuario_id else None
 
-    todos_los_jugadores = Player.objects.select_related('user').all()
+    todos_los_jugadores = Player.objects.select_related('user').filter(user__role_type='player')
     jugador_actual = None
 
     # 2. Si es player ve sus propias stats automáticamente. Si es coach/admin, puede elegir por GET.
@@ -782,14 +854,22 @@ def dashboard_stats(request):
 
 
 def generar_stats_simuladas(request):
-    if request.method == 'POST':
-        player_id = request.POST.get('player_id')
-        if player_id:
+    usuario_id = request.session.get('usuario_id') or request.POST.get('usuario_id')
+    player_id = request.POST.get('player_id')
+
+    if request.method == 'POST' and player_id:
+        try:
             jugador = Player.objects.filter(id=player_id).first()
-            mapas = Map.objects.all()
+            mapas = list(Map.objects.all())
+            print(f"[DEBUG SIMULAR] player_id={player_id} | jugador={jugador} | cant_mapas={len(mapas)}")
+
+            if not mapas:
+                for nombre in ['Border', 'Clubhouse', 'Chalet', 'Oregon', 'Bank']:
+                    Map.objects.get_or_create(name=nombre)
+                mapas = list(Map.objects.all())
             
             # le suma al jugador faltante, sin borrar el historial del equipo
-            if jugador and mapas.exists():
+            if jugador and mapas:
                 for _ in range(5):
                     MatchPerformance.objects.create(
                         player=jugador,
@@ -803,8 +883,12 @@ def generar_stats_simuladas(request):
                         first_kills=random.randint(0, 4),
                         clutches=random.randint(0, 2)
                     )
+                request.session['mensaje_exito'] = f"Se generaron 5 partidas simuladas para {jugador.user.username}."
+        except Exception as e:
+            print(f"[ERROR SIMULAR] {e}")
+            request.session['mensaje_error'] = f"Error al simular partidas: {str(e)}"
                     
-    return redirect(f"/home?usuario_id={request.session.get('usuario_id')}&player_id={player_id}")
+    return redirect(f"/home?usuario_id={usuario_id}&player_id={player_id}")
 
 def dashboard_coach_data(usuario):
     # Obtener todos los eventos creados

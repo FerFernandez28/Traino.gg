@@ -12,9 +12,10 @@
 
         <!-- selector operador para Coach/Admin para Jugador -->
         {% if usuario and usuario.role_type != 'player' %}
-        <form method="GET" class="d-flex align-items-center gap-2 w-100 w-md-auto">
+        <form method="GET" action="/home" class="d-flex align-items-center gap-2 w-100 w-md-auto" onsubmit="localStorage.setItem('coachActiveSection', 'btn-show-stats');">
+            <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
             <label class="text-white-50 small me-1 text-nowrap">Operador:</label>
-            <select name="player_id" class="form-select form-select-sm text-white w-100" style="background-color: #020617; border: 1px solid #ff0055; border-radius: 6px;" onchange="this.form.submit()">
+            <select name="player_id" class="form-select form-select-sm text-white w-100" style="background-color: #020617; border: 1px solid #ff0055; border-radius: 6px;" onchange="localStorage.setItem('coachActiveSection', 'btn-show-stats'); this.form.submit()">
                 {% for p in jugadores %}
                     <option value="{{ p.id }}" {% if jugador_actual and p.id == jugador_actual.id %}selected{% endif %}>
                         {{ p.user.username }} ({{ p.team_name }})
@@ -39,8 +40,9 @@
             <p class="text-white-50 small mb-0">Es necesario procesar partidas competitivas para generar métricas estadísticas.</p>
             
             {% if usuario and usuario.role_type != 'player' and jugador_actual %}
-            <form method="POST" action="{% url 'generar_stats_simuladas' %}" class="mt-4">
+            <form method="POST" action="{% url 'generar_stats_simuladas' %}" class="mt-4" onsubmit="localStorage.setItem('coachActiveSection', 'btn-show-stats');">
                 {% csrf_token %}
+                <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
                 <input type="hidden" name="player_id" value="{{ jugador_actual.id }}">
                 <button type="submit" class="btn text-white fw-bold px-4 py-2 font-urbanist" style="background-color: #ff0055; border: none; border-radius: 8px; font-size: 0.9rem;">
                     <i class="bi bi-magic me-1"></i> Script de Partidas

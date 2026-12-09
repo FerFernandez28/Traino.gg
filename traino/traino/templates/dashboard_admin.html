@@ -23,6 +23,13 @@
     <div class="main-wrapper-content">
         
         <div>
+            {% if mensaje_exito %}
+                <div class="alert alert-success bg-success text-white border-0 text-center fw-bold mb-4">{{ mensaje_exito }}</div>
+            {% endif %}
+            {% if mensaje_error %}
+                <div class="alert alert-danger bg-danger text-white border-0 text-center fw-bold mb-4">{{ mensaje_error }}</div>
+            {% endif %}
+
             <!-- Indicadores KPI -->
             <div class="row g-3 g-md-4 mb-4 mb-md-5">
                 <div class="col-12 col-sm-6 col-md-4">
@@ -74,7 +81,7 @@
                                 <tr class="text-muted small border-bottom border-secondary" style="font-weight: 700;">
                                     <th style="padding-left: 15px;">Perfil</th>
                                     <th>Tag / Nickname</th>
-                                    <th class="text-center" style="width: 250px;">Operaciones</th>
+                                    <th class="text-center" style="width: 280px;">Operaciones</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -91,7 +98,13 @@
                                     <td class="text-info font-monospace">{{ p.username }}</td>
                                     <td class="text-center">
                                         <button class="btn btn-sm btn-outline-info py-1 px-2 font-urbanist me-2" data-bs-toggle="modal" data-bs-target="#modalVerPerfil{{ p.id }}" style="font-size: 0.75rem; border-radius: 6px;">Ver Perfil</button>
-                                        <button class="btn btn-sm btn-outline-light py-1 px-2 font-urbanist" data-bs-toggle="modal" data-bs-target="#modalEditarJugador{{ p.id }}" style="font-size: 0.75rem; border-radius: 6px;">Modificar</button>
+                                        <button class="btn btn-sm btn-outline-light py-1 px-2 font-urbanist me-2" data-bs-toggle="modal" data-bs-target="#modalEditarJugador{{ p.id }}" style="font-size: 0.75rem; border-radius: 6px;">Modificar</button>
+                                        <form action="{% url 'eliminar_usuario_admin' %}" method="POST" class="d-inline-block" onsubmit="return confirm('¿Seguro querés eliminar a este jugador de Traino?')">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="admin_id" value="{{ usuario.id }}">
+                                            <input type="hidden" name="usuario_id" value="{{ p.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2 font-urbanist" style="font-size: 0.75rem; border-radius: 6px;">Eliminar</button>
+                                        </form>
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -113,7 +126,7 @@
                                 <tr class="text-muted small border-bottom border-secondary" style="font-weight: 700;">
                                     <th style="padding-left: 15px;">Estratega</th>
                                     <th>Tag / Nickname</th>
-                                    <th class="text-center" style="width: 250px;">Operaciones</th>
+                                    <th class="text-center" style="width: 280px;">Operaciones</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -130,7 +143,13 @@
                                     <td class="text-warning font-monospace">{{ c.username }}</td>
                                     <td class="text-center">
                                         <button class="btn btn-sm btn-outline-warning py-1 px-2 font-urbanist me-2" data-bs-toggle="modal" data-bs-target="#modalVerCoach{{ c.id }}" style="font-size: 0.75rem; border-radius: 6px;">Ver Perfil</button>
-                                        <button class="btn btn-sm btn-outline-light py-1 px-2 font-urbanist" data-bs-toggle="modal" data-bs-target="#modalEditarCoach{{ c.id }}" style="font-size: 0.75rem; border-radius: 6px;">Modificar</button>
+                                        <button class="btn btn-sm btn-outline-light py-1 px-2 font-urbanist me-2" data-bs-toggle="modal" data-bs-target="#modalEditarCoach{{ c.id }}" style="font-size: 0.75rem; border-radius: 6px;">Modificar</button>
+                                        <form action="{% url 'eliminar_usuario_admin' %}" method="POST" class="d-inline-block" onsubmit="return confirm('¿Seguro querés eliminar a este coach de Traino?')">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="admin_id" value="{{ usuario.id }}">
+                                            <input type="hidden" name="usuario_id" value="{{ c.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2 font-urbanist" style="font-size: 0.75rem; border-radius: 6px;">Eliminar</button>
+                                        </form>
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -476,8 +495,9 @@
                     <h5 class="modal-title fw-bold font-urbanist"><span class="accent-text" style="color:#ff0055;">ALTA</span> DE INTEGRANTE</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <form action="{% url 'register_user' %}" method="POST">
+                <form action="{% url 'crear_usuario_admin' %}" method="POST">
                     {% csrf_token %}
+                    <input type="hidden" name="admin_id" value="{{ usuario.id }}">
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label small mb-1" style="color: #94a3b8; font-weight: 600;">Nombre Completo</label>
@@ -486,6 +506,10 @@
                         <div class="mb-3">
                             <label class="form-label small mb-1" style="color: #94a3b8; font-weight: 600;">Tag / Username</label>
                             <input type="text" name="username" class="form-control" required placeholder="Ej: JuanR6" style="background-color: #020617; border: 1px solid #334155; color: white; border-radius: 6px;">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small mb-1" style="color: #94a3b8; font-weight: 600;">Correo Electrónico</label>
+                            <input type="email" name="email" class="form-control" required placeholder="Ej: juan@traino.gg" style="background-color: #020617; border: 1px solid #334155; color: white; border-radius: 6px;">
                         </div>
                         <div class="mb-3">
                             <label class="form-label small mb-1" style="color: #94a3b8; font-weight: 600;">Contraseña Base</label>
@@ -513,6 +537,15 @@
     <!-- Script para alternar secciones -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const alertas = document.querySelectorAll('.alert');
+                alertas.forEach(alerta => {
+                    alerta.style.transition = "opacity 0.5s ease";
+                    alerta.style.opacity = "0";
+                    setTimeout(() => alerta.remove(), 500);
+                });
+            }, 4000);
+
             const btnUsers = document.getElementById('btn-show-users');
             const btnTeams = document.getElementById('btn-show-teams');
             const secUsers = document.getElementById('section-users');

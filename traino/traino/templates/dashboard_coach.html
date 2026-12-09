@@ -167,7 +167,11 @@
                                                 <small class="text-white-50" style="font-size: 0.7rem;">{{ p.player_profile.position_role|default:'Player' }}</small>
                                             </div>
                                         </div>
-                                        <a href="/home?player_id={{ p.player_profile.id }}" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.7rem;" title="Ver Stats">
+                                        <a href="/home?usuario_id={{ usuario.id }}&player_id={{ p.player_profile.id }}"
+                                            onclick="localStorage.setItem('coachActiveSection', 'btn-show-stats');"
+                                            class="btn btn-sm btn-outline-danger py-0 px-2"
+                                            style="font-size: 0.7rem;"
+                                            title="Ver Stats">
                                             Stats <i class="bi bi-arrow-right"></i>
                                         </a>
                                     </div>
