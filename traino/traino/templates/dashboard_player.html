@@ -25,15 +25,16 @@
     <div class="main-wrapper-content">
         
         <!-- topbar mobile -->
-        <div class="d-flex d-md-none justify-content-between align-items-center mb-3">
-            <span class="font-urbanist fw-bold fs-4 text-white" style="letter-spacing: 1px;">
+        <div class="d-flex d-md-none justify-content-between align-items-center mob-topbar">
+            <span class="font-urbanist fw-bold fs-5 text-white" style="letter-spacing: 1.2px;">
                 TRAINO<span style="color: #ff0055;">.GG</span>
             </span>
             <button type="button" id="mob-top-profile-btn" class="btn p-0 border-0 bg-transparent d-flex align-items-center gap-2">
-                <span class="small text-white-50">@{{ usuario.username }}</span>
-                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white overflow-hidden" style="width: 36px; height: 36px; background: #1e293b; border: 1.5px solid #ff0055; font-size: 0.8rem;">
+                <span class="small text-white-50" style="font-size: 0.78rem;">@{{ usuario.username }}</span>
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white overflow-hidden" style="width: 34px; height: 34px; background: #1e293b; border: 1.5px solid #ff0055; font-size: 0.78rem;">
                     {% if usuario.player_profile.avatar %}
-                        <img src="{{ usuario.player_profile.avatar.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                        <img src="{{ usuario.player_profile.avatar.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center;">{{ usuario.username|slice:":2"|upper }}</span>
                     {% else %}
                         {{ usuario.username|slice:":2"|upper }}
                     {% endif %}
@@ -42,6 +43,12 @@
         </div>
 
         <div>
+            {% if mensaje_exito %}
+                <div class="alert alert-success bg-success text-white border-0 text-center fw-bold mb-4">{{ mensaje_exito }}</div>
+            {% endif %}
+            {% if mensaje_error %}
+                <div class="alert alert-danger bg-danger text-white border-0 text-center fw-bold mb-4">{{ mensaje_error }}</div>
+            {% endif %}
             {% if mensaje_asistencia %}
                 <div id="alert-asistencia" class="alert alert-info bg-dark text-info border-info mb-4 alert-dismissible fade show" role="alert">
                     <i class="bi bi-info-circle me-2"></i> {{ mensaje_asistencia }}
@@ -49,14 +56,14 @@
                 </div>
             {% endif %}
 
-            <section id="section-dashboard" class="dashboard-panel animate-fade-in">
+            <section id="section-dashboard" style="display: none;" class="dashboard-panel animate-fade-in">
                 
                 <!-- vista mobile -->
                 <div class="d-md-none">
                     
                     <!-- banner proximo evento -->
-                    <div class="mob-hero-banner mb-3">
-                        {% if proximos_eventos %}
+                    {% if proximos_eventos %}
+                        <div class="mob-hero-banner mb-3">
                             {% with evento=proximos_eventos.0 %}
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="badge text-uppercase" style="background-color: #ff0055; font-size: 0.65rem; letter-spacing: 1px;">
@@ -91,28 +98,36 @@
                                     </div>
                                 {% endif %}
                             {% endwith %}
-                        {% else %}
-                            <div class="text-center py-2">
-                                <span class="badge bg-dark border border-secondary text-white-50 mb-2" style="font-size: 0.65rem;">SIN ACTIVIDAD</span>
-                                <h5 class="font-urbanist fw-bold text-white mb-1">Todavía no hay eventos próximos</h5>
-                                <p class="text-white-50 small mb-0">Cuando el coach cargue una práctica o partido, aparecerá acá.</p>
+                        </div>
+                    {% else %}
+                        <div class="mob-empty-event mb-3">
+                            <div class="mob-empty-icon">
+                                <i class="bi bi-calendar2-x"></i>
                             </div>
-                        {% endif %}
-                    </div>
+                            <div>
+                                <span class="badge bg-dark border border-secondary text-white-50 mb-2" style="font-size: 0.62rem; letter-spacing: 0.8px;">AGENDA LIBRE</span>
+                            </div>
+                            <h5 class="font-urbanist fw-bold text-white mb-1 fs-6">Todavía no hay eventos próximos</h5>
+                            <p class="text-white-50 small mb-3" style="font-size: 0.78rem;">Cuando el coach cargue una práctica o partido vigente, aparecerá acá.</p>
+                            <button type="button" class="btn btn-sm btn-outline-light px-3" style="border-color: #334155; font-size: 0.75rem; border-radius: 8px;" onclick="document.getElementById('btn-show-calendar-mob').click()">
+                                <i class="bi bi-calendar-week me-1" style="color: #ff0055;"></i> Ver Agenda Completa
+                            </button>
+                        </div>
+                    {% endif %}
 
                     <!-- tabs mobile -->
                     <div class="mob-tabs-scroll mb-3">
                         <button type="button" class="mob-pill-btn active" onclick="cambiarTabMobile('mob-tab-general', this)">GENERAL</button>
                         <button type="button" class="mob-pill-btn" onclick="cambiarTabMobile('mob-tab-roster', this)">ROSTER</button>
                         <button type="button" class="mob-pill-btn" onclick="cambiarTabMobile('mob-tab-partidas', this)">PARTIDAS</button>
-                        <button type="button" class="mob-pill-btn" onclick="document.getElementById('btn-show-stats-mob').click()">STATS</button>
+                        <button type="button" class="mob-pill-btn" onclick="cambiarTabMobile('mob-tab-stats', this)">STATS</button>
                     </div>
 
                     <!-- tab general -->
                     <div id="mob-tab-general" class="mob-tab-panel">
                         
-                        <!-- estado -->
-                        <div class="mob-card">
+                        <!-- estado (widget con acceso a Asistencia) -->
+                        <div class="mob-card" onclick="window.switchSection('btn-show-attendance')" style="cursor: pointer;">
                             <div class="mob-card-header">
                                 <span><i class="bi bi-wifi me-1" style="color: #ff0055;"></i> Tu Estado</span>
                                 {% if estado_conexion == 'conectado' %}
@@ -138,22 +153,17 @@
                                     {% endif %}
                                 </div>
 
-                                <form action="{% url 'mark_attendance' %}" method="POST" class="m-0" onsubmit="localStorage.setItem('playerActiveSection', 'btn-show-dashboard');">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
-                                    <input type="hidden" name="mes" value="{{ mes_seleccionado }}">
+                                <span class="btn btn-sm px-3 py-2 fw-bold text-white d-inline-flex align-items-center gap-1" style="background-color: rgba(255, 0, 85, 0.12); border: 1px solid rgba(255, 0, 85, 0.45); border-radius: 10px; font-size: 0.74rem; white-space: nowrap;">
                                     {% if estado_conexion == 'conectado' %}
-                                        <input type="hidden" name="nuevo_estado" value="desconectado">
-                                        <button type="submit" class="btn btn-sm btn-disconnect-fichaje px-3 py-2">FINALIZAR</button>
+                                        Gestionar <i class="bi bi-chevron-right"></i>
                                     {% else %}
-                                        <input type="hidden" name="nuevo_estado" value="conectado">
-                                        <button type="submit" class="btn btn-sm btn-connect-fichaje px-3 py-2">INICIAR</button>
+                                        Ir a fichar <i class="bi bi-chevron-right"></i>
                                     {% endif %}
-                                </form>
+                                </span>
                             </div>
                         </div>
 
-                        <!-- roster -->
+                        <!-- roster shortcut -->
                         <div class="mob-card">
                             <div class="mob-card-header">
                                 <span><i class="bi bi-people-fill me-1" style="color: #ff0055;"></i> Roster Activo</span>
@@ -161,15 +171,19 @@
                             </div>
                             <div class="mob-roster-strip">
                                 {% for p in jugadores %}
-                                    <div class="text-center" style="min-width: 64px;">
-                                        <div class="mob-avatar-ring">
-                                            {% if p.avatar %}
-                                                <img src="{{ p.avatar.url }}" alt="{{ p.user.name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                            {% else %}
-                                                {{ p.user.username|slice:":2"|upper }}
-                                            {% endif %}
+                                    <div class="text-center" style="min-width: 66px;">
+                                        <div class="mob-avatar-wrapper">
+                                            <div class="mob-avatar-ring">
+                                                {% if p.avatar %}
+                                                    <img src="{{ p.avatar.url }}" alt="{{ p.user.name }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                    <span style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center;">{{ p.user.username|slice:":2"|upper }}</span>
+                                                {% else %}
+                                                    {{ p.user.username|slice:":2"|upper }}
+                                                {% endif %}
+                                            </div>
+                                            <span class="mob-status-dot {% if p.is_online %}online{% else %}offline{% endif %}"></span>
                                         </div>
-                                        <div class="text-white fw-bold text-truncate" style="font-size: 0.72rem; max-width: 64px;">{{ p.user.name }}</div>
+                                        <div class="text-white fw-bold text-truncate" style="font-size: 0.72rem; max-width: 66px;">{{ p.user.name }}</div>
                                         <div class="text-white-50" style="font-size: 0.62rem;">{{ p.position_role|default:"Player" }}</div>
                                     </div>
                                 {% empty %}
@@ -211,43 +225,203 @@
                     <!-- tab roster -->
                     <div id="mob-tab-roster" class="mob-tab-panel" style="display: none;">
                         {% for p in jugadores %}
-                            <div class="mob-card d-flex align-items-center justify-content-between">
+                            <div class="mob-card d-flex align-items-center justify-content-between gap-2">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="mob-avatar-ring m-0">
-                                        {% if p.avatar %}
-                                            <img src="{{ p.avatar.url }}" alt="{{ p.user.name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                        {% else %}
-                                            {{ p.user.username|slice:":2"|upper }}
-                                        {% endif %}
+                                    <div class="mob-avatar-wrapper m-0">
+                                        <div class="mob-avatar-ring">
+                                            {% if p.avatar %}
+                                                <img src="{{ p.avatar.url }}" alt="{{ p.user.name }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <span style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center;">{{ p.user.username|slice:":2"|upper }}</span>
+                                            {% else %}
+                                                {{ p.user.username|slice:":2"|upper }}
+                                            {% endif %}
+                                        </div>
+                                        <span class="mob-status-dot {% if p.is_online %}online{% else %}offline{% endif %}"></span>
                                     </div>
                                     <div>
                                         <div class="fw-bold text-white">{{ p.user.name }}</div>
                                         <small class="text-white-50">@{{ p.user.username }}</small>
                                     </div>
                                 </div>
-                                <span class="badge bg-dark border border-secondary text-white">{{ p.position_role|default:"A Definir" }}</span>
+                                <div class="d-flex flex-column align-items-end gap-1">
+                                    {% if p.is_online %}
+                                        <span class="mob-status-pill online">● EN LÍNEA</span>
+                                    {% else %}
+                                        <span class="mob-status-pill offline">● OFFLINE</span>
+                                    {% endif %}
+                                    <span class="badge bg-dark border border-secondary text-white-50" style="font-size: 0.65rem;">{{ p.position_role|default:"A Definir" }}</span>
+                                </div>
                             </div>
                         {% empty %}
                             <div class="mob-card text-center text-muted small">Sin jugadores en el roster.</div>
                         {% endfor %}
                     </div>
 
-                    <!-- tab partidas -->
+                    <!-- tab partidas (acordeon desplegable al tocar) -->
                     <div id="mob-tab-partidas" class="mob-tab-panel" style="display: none;">
                         {% for partida in historial_partidas %}
-                            <div class="mob-card d-flex justify-content-between align-items-center">
-                                <div>
-                                    <div class="fw-bold text-white">{{ partida.map_played__name }}</div>
-                                    <small class="text-white-50">{{ partida.date_played|date:"d/m/Y" }} • HS: {{ partida.headshot_percentage }}%</small>
+                            <div class="mob-card mob-match-card" onclick="toggleDetallePartida('match-detail-{{ forloop.counter }}', this)">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold text-white d-flex align-items-center gap-2">
+                                            {{ partida.map_played__name }}
+                                            <i class="bi bi-chevron-down text-white-50 small match-chevron" style="font-size: 0.72rem; transition: transform 0.2s;"></i>
+                                        </div>
+                                        <small class="text-white-50">{{ partida.date_played|date:"d/m/Y" }} • HS: {{ partida.headshot_percentage }}%</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge {% if partida.result == 'WIN' %}bg-success text-black{% else %}bg-danger text-white{% endif %} fw-bold">{{ partida.result }}</span>
+                                        <div class="text-white-50 font-monospace mt-1" style="font-size: 0.75rem;">{{ partida.kills }}/{{ partida.deaths }}/{{ partida.assists }}</div>
+                                    </div>
                                 </div>
-                                <div class="text-end">
-                                    <span class="badge {% if partida.result == 'WIN' %}bg-success text-black{% else %}bg-danger text-white{% endif %} fw-bold">{{ partida.result }}</span>
-                                    <div class="text-white-50 font-monospace mt-1" style="font-size: 0.75rem;">{{ partida.kills }}/{{ partida.deaths }}/{{ partida.assists }}</div>
+
+                                <div id="match-detail-{{ forloop.counter }}" class="mob-match-details" style="display: none;">
+                                    <div class="row g-2">
+                                        <div class="col-3">
+                                            <div class="mob-stat-mini">
+                                                <small class="d-block text-white-50" style="font-size: 0.6rem;">MODO</small>
+                                                <span class="fw-bold text-white" style="font-size: 0.72rem;">{{ partida.match_type }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="mob-stat-mini">
+                                                <small class="d-block text-white-50" style="font-size: 0.6rem;">K/D</small>
+                                                <span class="fw-bold text-info font-monospace" style="font-size: 0.72rem;">{{ partida.kd_partida }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="mob-stat-mini">
+                                                <small class="d-block text-white-50" style="font-size: 0.6rem;">FIRST K</small>
+                                                <span class="fw-bold text-warning font-monospace" style="font-size: 0.72rem;">{{ partida.first_kills|default:0 }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="mob-stat-mini">
+                                                <small class="d-block text-white-50" style="font-size: 0.6rem;">CLUTCH</small>
+                                                <span class="fw-bold text-success font-monospace" style="font-size: 0.72rem;">{{ partida.clutches|default:0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         {% empty %}
                             <div class="mob-card text-center text-muted small">No hay historial de partidas cargado.</div>
                         {% endfor %}
+                    </div>
+
+                    <!-- tab stats integrado (KPIs + Scoreboard colorido) -->
+                    <div id="mob-tab-stats" class="mob-tab-panel" style="display: none;">
+                        {% if sin_datos %}
+                            <div class="mob-card text-center py-4">
+                                <i class="bi bi-bar-chart-line fs-2 mb-2 d-block" style="color: #ff0055;"></i>
+                                <div class="fw-bold text-white mb-1">Sin estadísticas registradas</div>
+                                <p class="text-white-50 small mb-0">Cuando el coach cargue tus partidas, vas a ver tus métricas de Pandas acá.</p>
+                            </div>
+                        {% else %}
+                            <!-- Resumen de Metricas Pandas -->
+                            <div class="mob-card">
+                                <div class="mob-card-header">
+                                    <span><i class="bi bi-cpu me-1" style="color: #ff0055;"></i> Rendimiento Individual</span>
+                                    <span class="text-white-50">{{ victorias|add:derrotas }} PARTIDAS</span>
+                                </div>
+
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <div class="mob-kpi-box accent-pink">
+                                            <small class="text-white-50 text-uppercase fw-bold d-block" style="font-size: 0.62rem;">K/D Ratio</small>
+                                            <div class="font-urbanist fw-bold text-white fs-3 my-1">{{ kd_general|default:'0.00' }}</div>
+                                            <small class="text-white-50 font-monospace" style="font-size: 0.68rem;">{{ total_kills|default:0 }}K / {{ total_deaths|default:0 }}D</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mob-kpi-box accent-green">
+                                            <small class="text-white-50 text-uppercase fw-bold d-block" style="font-size: 0.62rem;">Winrate</small>
+                                            <div class="font-urbanist fw-bold text-success fs-3 my-1">{{ winrate_general|default:0 }}%</div>
+                                            <small class="text-white-50 font-monospace" style="font-size: 0.68rem;">{{ victorias|default:0 }}W - {{ derrotas|default:0 }}L</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mob-kpi-box accent-cyan">
+                                            <small class="text-white-50 text-uppercase fw-bold d-block" style="font-size: 0.62rem;">Headshots</small>
+                                            <div class="font-urbanist fw-bold text-info fs-3 my-1">{{ hs_promedio|default:0 }}%</div>
+                                            <small class="text-white-50" style="font-size: 0.68rem;">Precisión media</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mob-kpi-box accent-amber">
+                                            <small class="text-white-50 text-uppercase fw-bold d-block" style="font-size: 0.62rem;">Impacto</small>
+                                            <div class="font-urbanist fw-bold text-warning fs-3 my-1">{{ total_fk|default:0 }} <span class="fs-6 text-white-50">/ {{ total_clutches|default:0 }}</span></div>
+                                            <small class="text-white-50" style="font-size: 0.68rem;">First Kills / 1vX</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Scoreboard Historial con Colores -->
+                            <div class="mob-card">
+                                <div class="mob-card-header">
+                                    <span><i class="bi bi-table me-1" style="color: #ff0055;"></i> Scoreboard</span>
+                                    <span class="text-white-50" style="font-size: 0.62rem;"><i class="bi bi-arrows-expand-vertical" style="transform: rotate(90deg); display: inline-block;"></i> DESLIZÁ</span>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="sb-table text-nowrap">
+                                        <thead>
+                                            <tr>
+                                                <th class="sb-sticky-col">MAPA</th>
+                                                <th class="text-center">MODO</th>
+                                                <th class="text-center">RES</th>
+                                                <th class="text-center">KD</th>
+                                                <th class="text-center" style="color: #ff0055;">K</th>
+                                                <th class="text-center">D</th>
+                                                <th class="text-center">A</th>
+                                                <th class="text-center">HS%</th>
+                                                <th class="text-center">FK</th>
+                                                <th class="text-center">1vX</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for partida in historial_partidas %}
+                                                <tr>
+                                                    <td class="sb-sticky-col fw-bold text-white">{{ partida.map_played__name }}</td>
+                                                    <td class="text-center">
+                                                        {% if partida.match_type == 'RANKED' %}
+                                                            <span class="sb-badge-ranked">RANKED</span>
+                                                        {% elif partida.match_type == 'SCRIM' %}
+                                                            <span class="sb-badge-scrim">SCRIM</span>
+                                                        {% else %}
+                                                            <span class="sb-badge-other">{{ partida.match_type }}</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="text-center">
+                                                        {% if partida.result == 'WIN' %}
+                                                            <span class="sb-badge-win">WIN</span>
+                                                        {% else %}
+                                                            <span class="sb-badge-loss">LOSS</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="text-center font-monospace {% if partida.kd_partida >= 1.3 %}sb-kd-high{% elif partida.kd_partida >= 1.0 %}sb-kd-pos{% else %}sb-kd-neg{% endif %}">
+                                                        {{ partida.kd_partida }}
+                                                    </td>
+                                                    <td class="text-center fw-bold text-white font-monospace">{{ partida.kills }}</td>
+                                                    <td class="text-center text-white-50 font-monospace">{{ partida.deaths }}</td>
+                                                    <td class="text-center text-white-50 font-monospace">{{ partida.assists }}</td>
+                                                    <td class="text-center font-monospace {% if partida.headshot_percentage >= 50 %}text-info fw-bold{% else %}text-white{% endif %}">
+                                                        {{ partida.headshot_percentage }}%
+                                                    </td>
+                                                    <td class="text-center font-monospace {% if partida.first_kills > 0 %}text-warning fw-bold{% else %}text-muted{% endif %}">
+                                                        {{ partida.first_kills|default:0 }}
+                                                    </td>
+                                                    <td class="text-center font-monospace {% if partida.clutches > 0 %}fw-bold{% else %}text-muted{% endif %}" {% if partida.clutches > 0 %}style="color: #c084fc;"{% endif %}>
+                                                        {{ partida.clutches|default:0 }}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
 
                 </div>
@@ -379,7 +553,7 @@
                                     {% else %}
                                         <div class="col-12 text-center py-4 text-muted">
                                             <i class="bi bi-calendar-check fs-3 mb-2 d-block opacity-50"></i>
-                                            <span class="small">No hay actividades ni tácticas programadas en la agenda para este mes.</span>
+                                            <span class="small">No hay actividades ni tácticas programadas próximas en la agenda.</span>
                                         </div>
                                     {% endif %}
                                 </div>
@@ -471,127 +645,359 @@
             </section>
 
             <section id="section-calendar" style="display: none;" class="dashboard-panel animate-fade-in">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
-                    <h1 class="font-urbanist fw-bold m-0 fs-3 fs-md-1">AGENDAVISUAL <span class="accent-text">PRO</span></h1>
-                    
-                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                
+                <!-- VISTA MOBILE: SWITCH LISTA | GRILLA COMPACTA -->
+                <div class="d-md-none">
+                    <!-- Fila 1: Titulo de seccion diferenciado + Switch Lista/Grilla -->
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <span class="mob-section-eyebrow">Cronograma</span>
+                            <h2 class="font-urbanist fw-bold m-0 mob-section-title">Agenda <span class="accent-text">Pro</span></h2>
+                        </div>
+
+                        <div class="mob-view-switch" role="group" aria-label="Modo de vista">
+                            <button type="button" id="btn-mob-view-list" class="mob-switch-btn active" onclick="cambiarVistaAgendaMobile('list')">
+                                <i class="bi bi-list-ul"></i> Lista
+                            </button>
+                            <button type="button" id="btn-mob-view-grid" class="mob-switch-btn" onclick="cambiarVistaAgendaMobile('grid')">
+                                <i class="bi bi-grid-3x3-gap"></i> Grilla
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fila 2: Estado online/offline + Selector de Mes -->
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                         {% if estado_conexion == 'conectado' %}
-                            <span class="badge rounded-pill p-2 px-3 bg-success text-black fw-bold">● ONLINE</span>
+                            <span class="badge rounded-pill px-2 py-1 bg-success text-black fw-bold" style="font-size: 0.68rem;">● ONLINE</span>
                         {% else %}
-                            <span class="badge rounded-pill p-2 px-3 bg-secondary text-white">○ OFFLINE</span>
+                            <span class="badge rounded-pill px-2 py-1 bg-secondary text-white" style="font-size: 0.68rem;">○ OFFLINE</span>
                         {% endif %}
 
-                        <form method="GET" action="" id="formFiltroMes" class="d-flex align-items-center gap-2 m-0">
+                        <form method="GET" action="" class="d-flex align-items-center gap-2 m-0">
                             <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
                             <input type="hidden" name="estado_conexion" value="{{ estado_conexion }}">
-                            <label for="selectMes" class="text-white-50 small fw-bold text-nowrap mb-0">MES:</label>
-                            <select name="mes_filtro" id="selectMes" class="form-select form-select-sm" onchange="guardarPosicionScroll(); this.form.submit();" style="width: 140px; background-color: #1e293b; color: #fff; border: 1px solid #475569; font-weight: 600; border-radius: 6px;">
+                            <label class="text-white-50 small fw-bold mb-0" style="font-size: 0.72rem;">MES:</label>
+                            <select name="mes_filtro" class="form-select form-select-sm" onchange="localStorage.setItem('playerActiveSection', 'btn-show-calendar'); this.form.submit();" style="width: 130px; background-color: #0f172a; color: #fff; border: 1px solid #334155; font-weight: 700; border-radius: 10px; font-size: 0.78rem;">
                                 {% for m in meses %}
                                     <option value="{{ m.numero }}" {% if m.numero == mes_seleccionado %}selected{% endif %}>{{ m.nombre }}</option>
                                 {% endfor %}
                             </select>
                         </form>
                     </div>
-                </div>
 
-                <div class="agenda-container mb-4 table-responsive" id="agendaScrollContainer" style="border-radius: 12px; border: 1px solid #1e293b;">
-                    <table class="table align-middle m-0 table-agenda text-nowrap">
-                        <thead>
-                            <tr>
-                                <th class="day-header">Día</th>
-                                {% for hora in bloques_horarios %}
-                                    <th class="text-center">{{ hora }} HS</th>
-                                {% endfor %}
-                            </tr>
-                        </thead>
-                        <tbody>
+                    <!-- SUB-VISTA 1: LISTA CRONOLOGICA CON FILTROS -->
+                    <div id="mob-cal-view-list">
+                        <div class="mob-tabs-scroll mb-3">
+                            <button type="button" class="mob-pill-btn mob-cal-pill active" onclick="filtrarEventosMobile('all', this)">TODOS</button>
+                            <button type="button" class="mob-pill-btn mob-cal-pill" onclick="filtrarEventosMobile('match', this)">PARTIDOS</button>
+                            <button type="button" class="mob-pill-btn mob-cal-pill" onclick="filtrarEventosMobile('training', this)">PRÁCTICAS</button>
+                            <button type="button" class="mob-pill-btn mob-cal-pill" onclick="filtrarEventosMobile('tactics', this)">TÁCTICAS</button>
+                        </div>
+
+                        <!-- ACTIVIDADES PROXIMAS / VIGENTES -->
+                        <div id="mob-agenda-upcoming">
                             {% for dia, horas in agenda.items %}
-                            <tr>
-                                <td class="day-cell">{{ dia }}</td>
-                                {% for hora, evento in horas.items %}
-                                    {% if evento == 'spanned' %}
-                                    {% elif evento %}
-                                        <td colspan="{{ evento.duration_hours|default:1 }}">
-                                            <div class="event-card 
-                                                {% if evento.event_type == 'training' %}type-training
-                                                {% elif evento.event_type == 'match' %}type-match
-                                                {% elif evento.event_type == 'tactics' %}type-tactics
-                                                {% elif evento.event_type == 'offday' %}type-offday
-                                                {% else %}type-other{% endif %}">
-                                                
-                                                <div class="fw-bold">{{ evento.title }}</div>
-                                                <button type="button" class="btn-info-modal mt-2" data-bs-toggle="modal" data-bs-target="#modalEvento{{ evento.id }}"><i class="bi bi-info-circle me-1"></i> + Info</button>
+                                <div class="mob-agenda-day-group mob-upcoming-group mb-3">
+                                    <div class="mob-agenda-day-title">{{ dia }}</div>
+                                    {% for hora, evento in horas.items %}
+                                        {% if evento and evento != 'spanned' and not evento.ya_paso %}
+                                            <div class="mob-card mob-event-item type-{{ evento.event_type }}"
+                                                 data-type="{{ evento.event_type }}"
+                                                 data-bs-toggle="modal"
+                                                 data-bs-target="#modalEvento{{ evento.id }}">
+                                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                                    <div>
+                                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                                            <span class="font-monospace fw-bold text-white" style="font-size: 0.78rem;">
+                                                                <i class="bi bi-clock me-1" style="color: #ff0055;"></i>{{ hora }} HS
+                                                            </span>
+                                                            <span class="text-white-50" style="font-size: 0.7rem;">({{ evento.duration_hours|default:1 }}h)</span>
+                                                        </div>
+                                                        <div class="fw-bold text-white" style="font-size: 0.95rem;">{{ evento.title }}</div>
+                                                        <small class="text-white-50 d-block mt-1" style="font-size: 0.74rem;">
+                                                            {{ evento.get_event_type_display }}
+                                                            {% if evento.rival_team %} • vs. <span class="text-info fw-semibold">{{ evento.rival_team }}</span>{% elif evento.rival %} • vs. <span class="text-info fw-semibold">{{ evento.rival }}</span>{% endif %}
+                                                        </small>
+                                                        {% if evento.coach %}
+                                                            <small class="text-white-50 d-block mt-1" style="font-size: 0.7rem;">
+                                                                <i class="bi bi-headset me-1" style="color: #ff0055;"></i>Coach @{{ evento.coach.username }}
+                                                            </small>
+                                                        {% endif %}
+                                                    </div>
+
+                                                    <div class="d-flex flex-column align-items-end justify-content-between gap-2">
+                                                        {% if evento.event_type == 'match' %}
+                                                            <span class="badge" style="background: rgba(255,0,85,0.15); color: #ff4d88; border: 1px solid rgba(255,0,85,0.4); font-size: 0.62rem;">MATCH</span>
+                                                        {% elif evento.event_type == 'training' %}
+                                                            <span class="badge" style="background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); font-size: 0.62rem;">PRÁCTICA</span>
+                                                        {% elif evento.event_type == 'tactics' %}
+                                                            <span class="badge" style="background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.4); font-size: 0.62rem;">TÁCTICA</span>
+                                                        {% elif evento.event_type == 'offday' %}
+                                                            <span class="badge" style="background: rgba(244,63,94,0.15); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); font-size: 0.62rem;">LIBRE</span>
+                                                        {% else %}
+                                                            <span class="badge bg-dark border border-secondary text-white-50" style="font-size: 0.62rem;">EVENTO</span>
+                                                        {% endif %}
+                                                        <span class="text-white-50" style="font-size: 0.72rem;">+ Info <i class="bi bi-chevron-right"></i></span>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </td>
-                                    {% else %}
-                                        <td>
-                                            <button type="button" class="empty-slot-btn" style="cursor: not-allowed;" disabled></button>
-                                        </td>
-                                    {% endif %}
-                                {% endfor %}
-                            </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
                             {% endfor %}
-                        </tbody>
-                    </table>
+                        </div>
+
+                        <!-- Aviso si no hay proximas pero si hay realizadas -->
+                        <div id="mob-upcoming-empty" class="mob-card text-center py-3 mb-3" style="display: none;">
+                            <span class="text-white-50 small"><i class="bi bi-calendar-check me-1" style="color: #ff0055;"></i> No hay actividades próximas pendientes en esta vista.</span>
+                        </div>
+
+                        <!-- DESPLEGABLE DE ACTIVIDADES YA REALIZADAS -->
+                        <div id="mob-past-wrapper" class="mt-2" style="display: none;">
+                            <button type="button" id="btn-toggle-past" class="mob-past-toggle mb-3" onclick="toggleRealizadasMobile()">
+                                <span>
+                                    <i class="bi bi-check2-circle me-1" style="color: #22c55e;"></i>
+                                    Realizadas del mes (<span id="mob-past-count">0</span>)
+                                </span>
+                                <i id="mob-past-chevron" class="bi bi-chevron-down" style="transition: transform 0.2s;"></i>
+                            </button>
+
+                            <div id="mob-past-list" style="display: none;">
+                                {% for dia, horas in agenda.items %}
+                                    <div class="mob-agenda-day-group mob-past-group mb-3">
+                                        <div class="mob-agenda-day-title">{{ dia }}</div>
+                                        {% for hora, evento in horas.items %}
+                                            {% if evento and evento != 'spanned' and evento.ya_paso %}
+                                                <div class="mob-card mob-event-item is-past type-{{ evento.event_type }}"
+                                                     data-type="{{ evento.event_type }}"
+                                                     data-bs-toggle="modal"
+                                                     data-bs-target="#modalEvento{{ evento.id }}">
+                                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                                        <div>
+                                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                                <span class="font-monospace fw-bold text-white-50" style="font-size: 0.78rem;">
+                                                                    <i class="bi bi-clock me-1"></i>{{ hora }} HS
+                                                                </span>
+                                                                <span class="text-white-50" style="font-size: 0.7rem;">({{ evento.duration_hours|default:1 }}h)</span>
+                                                            </div>
+                                                            <div class="fw-bold text-white" style="font-size: 0.92rem;">{{ evento.title }}</div>
+                                                            <small class="text-white-50 d-block mt-1" style="font-size: 0.74rem;">
+                                                                {{ evento.get_event_type_display }}
+                                                                {% if evento.rival_team %} • vs. <span class="text-info fw-semibold">{{ evento.rival_team }}</span>{% elif evento.rival %} • vs. <span class="text-info fw-semibold">{{ evento.rival }}</span>{% endif %}
+                                                            </small>
+                                                            {% if evento.coach %}
+                                                                <small class="text-white-50 d-block mt-1" style="font-size: 0.7rem;">
+                                                                    <i class="bi bi-headset me-1" style="color: #ff0055;"></i>Coach @{{ evento.coach.username }}
+                                                                </small>
+                                                            {% endif %}
+                                                        </div>
+
+                                                        <div class="d-flex flex-column align-items-end justify-content-between gap-2">
+                                                            <span class="mob-badge-done">✓ REALIZADA</span>
+                                                            <span class="text-white-50" style="font-size: 0.72rem;">+ Info <i class="bi bi-chevron-right"></i></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div id="mob-agenda-empty" class="mob-empty-event" style="display: none;">
+                            <div class="mob-empty-icon">
+                                <i class="bi bi-calendar2-week"></i>
+                            </div>
+                            <h5 class="font-urbanist fw-bold text-white mb-1 fs-6">Sin actividades en esta vista</h5>
+                            <p class="text-white-50 small mb-0" style="font-size: 0.78rem;">Probá cambiando el mes arriba o seleccionando otro filtro.</p>
+                        </div>
+                    </div>
+
+                    <!-- SUB-VISTA 2: GRILLA VISUAL COMPACTA -->
+                    <div id="mob-cal-view-grid" style="display: none;">
+                        <div class="mob-grid-container mb-2">
+                            <table class="mob-grid-table text-nowrap">
+                                <thead>
+                                    <tr>
+                                        <th class="mob-grid-day-header">Día</th>
+                                        {% for hora in bloques_horarios %}
+                                            <th>{{ hora }} HS</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dia, horas in agenda.items %}
+                                    <tr>
+                                        <td class="mob-grid-day-cell">{{ dia }}</td>
+                                        {% for hora, evento in horas.items %}
+                                            {% if evento == 'spanned' %}
+                                            {% elif evento %}
+                                                <td colspan="{{ evento.duration_hours|default:1 }}">
+                                                    <div class="mob-grid-card type-{{ evento.event_type }} {% if evento.ya_paso %}is-past{% endif %}"
+                                                         data-bs-toggle="modal"
+                                                         data-bs-target="#modalEvento{{ evento.id }}">
+                                                        <div class="mob-grid-card-title">{{ evento.title }}</div>
+                                                    </div>
+                                                </td>
+                                            {% else %}
+                                                <td></td>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 px-1" style="font-size: 0.68rem;">
+                            <span class="text-white-50"><i class="bi bi-hand-index-thumb me-1" style="color: #ff0055;"></i>Tocá un evento para ver detalles</span>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <span class="text-white-50"><span style="color: #22c55e;">●</span> Práctica</span>
+                                <span class="text-white-50"><span style="color: #3b82f6;">●</span> Partido</span>
+                                <span class="text-white-50"><span style="color: #a855f7;">●</span> Táctica</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap" style="font-size: 0.85rem;">
-                    <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #dcfce7; border-left: 3px solid #22c55e; border-radius: 3px;"></div><span class="text-white-50">Warmup / Entrenamiento</span></div>
-                    <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #dbeafe; border-left: 3px solid #3b82f6; border-radius: 3px;"></div><span class="text-white-50">Scrims / Partidos</span></div>
-                    <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #f3e8ff; border-left: 3px solid #a855f7; border-radius: 3px;"></div><span class="text-white-50">Análisis / VOD Review</span></div>
-                    <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #ffe4e6; border-left: 3px solid #f43f5e; border-radius: 3px;"></div><span class="text-white-50">Día Libre</span></div>
-                    <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #fff; border-left: 3px solid #ffd000; border-radius: 3px;"></div><span class="text-white-50">Otro</span></div>
+                <!-- VISTA PC: GRILLA COMPLETA INTACTA -->
+                <div class="d-none d-md-block">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+                        <h1 class="font-urbanist fw-bold m-0 fs-3 fs-md-1">AGENDAVISUAL <span class="accent-text">PRO</span></h1>
+                        
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            {% if estado_conexion == 'conectado' %}
+                                <span class="badge rounded-pill p-2 px-3 bg-success text-black fw-bold">● ONLINE</span>
+                            {% else %}
+                                <span class="badge rounded-pill p-2 px-3 bg-secondary text-white">○ OFFLINE</span>
+                            {% endif %}
+
+                            <form method="GET" action="" id="formFiltroMes" class="d-flex align-items-center gap-2 m-0">
+                                <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
+                                <input type="hidden" name="estado_conexion" value="{{ estado_conexion }}">
+                                <label for="selectMes" class="text-white-50 small fw-bold text-nowrap mb-0">MES:</label>
+                                <select name="mes_filtro" id="selectMes" class="form-select form-select-sm" onchange="guardarPosicionScroll(); this.form.submit();" style="width: 140px; background-color: #1e293b; color: #fff; border: 1px solid #475569; font-weight: 600; border-radius: 6px;">
+                                    {% for m in meses %}
+                                        <option value="{{ m.numero }}" {% if m.numero == mes_seleccionado %}selected{% endif %}>{{ m.nombre }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="agenda-container mb-4 table-responsive" id="agendaScrollContainer" style="border-radius: 12px; border: 1px solid #1e293b;">
+                        <table class="table align-middle m-0 table-agenda text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th class="day-header">Día</th>
+                                    {% for hora in bloques_horarios %}
+                                        <th class="text-center">{{ hora }} HS</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dia, horas in agenda.items %}
+                                <tr>
+                                    <td class="day-cell">{{ dia }}</td>
+                                    {% for hora, evento in horas.items %}
+                                        {% if evento == 'spanned' %}
+                                        {% elif evento %}
+                                            <td colspan="{{ evento.duration_hours|default:1 }}">
+                                                <div class="event-card 
+                                                    {% if evento.event_type == 'training' %}type-training
+                                                    {% elif evento.event_type == 'match' %}type-match
+                                                    {% elif evento.event_type == 'tactics' %}type-tactics
+                                                    {% elif evento.event_type == 'offday' %}type-offday
+                                                    {% else %}type-other{% endif %}">
+                                                    
+                                                    <div class="fw-bold">{{ evento.title }}</div>
+                                                    <button type="button" class="btn-info-modal mt-2" data-bs-toggle="modal" data-bs-target="#modalEvento{{ evento.id }}"><i class="bi bi-info-circle me-1"></i> + Info</button>
+                                                </div>
+                                            </td>
+                                        {% else %}
+                                            <td>
+                                                <button type="button" class="empty-slot-btn" style="cursor: not-allowed;" disabled></button>
+                                            </td>
+                                        {% endif %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap" style="font-size: 0.85rem;">
+                        <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #dcfce7; border-left: 3px solid #22c55e; border-radius: 3px;"></div><span class="text-white-50">Warmup / Entrenamiento</span></div>
+                        <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #dbeafe; border-left: 3px solid #3b82f6; border-radius: 3px;"></div><span class="text-white-50">Scrims / Partidos</span></div>
+                        <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #f3e8ff; border-left: 3px solid #a855f7; border-radius: 3px;"></div><span class="text-white-50">Análisis / VOD Review</span></div>
+                        <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #ffe4e6; border-left: 3px solid #f43f5e; border-radius: 3px;"></div><span class="text-white-50">Día Libre</span></div>
+                        <div class="d-flex align-items-center gap-2"><div style="width: 14px; height: 14px; background-color: #fff; border-left: 3px solid #ffd000; border-radius: 3px;"></div><span class="text-white-50">Otro</span></div>
+                    </div>
                 </div>
             </section>
 
             <section id="section-profile" style="display: none;" class="dashboard-panel animate-fade-in">
-                <h1 class="font-urbanist fw-bold mb-4 fs-3 fs-md-1">PERFIL DE <span class="accent-text">JUGADOR</span></h1>
+                <!-- Encabezado mobile unificado -->
+                <div class="d-md-none mb-3">
+                    <span class="mob-section-eyebrow">Expediente</span>
+                    <h2 class="font-urbanist fw-bold m-0 mob-section-title">Perfil de <span class="accent-text">Jugador</span></h2>
+                </div>
 
-                <form action="{% url 'update_profile' %}" method="POST" enctype="multipart/form-data">
+                <!-- Encabezado PC -->
+                <h1 class="d-none d-md-block font-urbanist fw-bold mb-4 fs-3 fs-md-1">PERFIL DE <span class="accent-text">JUGADOR</span></h1>
+
+                <form action="{% url 'update_profile' %}" method="POST" enctype="multipart/form-data" onsubmit="localStorage.setItem('playerActiveSection', 'btn-show-profile');">
                     {% csrf_token %}
                     <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
 
-                    <!-- banner y avatar -->
-                    <div class="card mb-4 shadow-sm" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden;">
+                    <!-- Tarjeta principal del jugador -->
+                    <div class="card mb-3 mb-md-4 shadow-sm" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden;">
                         
-                        <!-- fondo banner -->
-                        <div style="height: 180px; 
-                                    background: url('{% if usuario.player_profile.banner %}{{ usuario.player_profile.banner.url }}{% else %}https://w.wallhaven.cc/full/wq/wallhaven-wqvd97.png{% endif %}') center/cover; 
+                        <!-- Banner superior -->
+                        <div id="previewBanner" style="height: 155px; 
+                                    background: url('{% if usuario.player_profile.banner %}{{ usuario.player_profile.banner.url }}{% else %}https://w.wallhaven.cc/full/wq/wallhaven-wqvd97.png{% endif %}') center/cover no-repeat; 
                                     position: relative;">
-                            <div class="position-absolute w-100 h-100" style="background: linear-gradient(to bottom, transparent, #0f172a);"></div>
+                            <div class="position-absolute w-100 h-100" style="background: linear-gradient(to bottom, rgba(15,23,42,0.15), #0f172a);"></div>
                             
-                            <label for="inputBanner" class="btn btn-sm position-absolute" style="top: 15px; right: 15px; z-index: 5; background-color: rgba(0,0,0,0.6); color: white; border: 1px solid #334155; cursor: pointer; backdrop-filter: blur(4px); transition: all 0.3s ease;">
-                                <i class="bi bi-pencil-fill me-1" style="color: #ff0055;"></i> Editar Fondo
+                            <label for="inputBanner" class="btn btn-sm position-absolute" style="top: 12px; right: 12px; z-index: 5; background-color: rgba(2,6,23,0.75); color: white; border: 1px solid #334155; cursor: pointer; backdrop-filter: blur(6px); font-size: 0.75rem; border-radius: 8px;">
+                                <i class="bi bi-image me-1" style="color: #ff0055;"></i> Cambiar Fondo
                             </label>
                             <input type="file" id="inputBanner" name="banner" accept="image/*" class="d-none">
                         </div>
 
-                        <!-- info superpuesta -->
-                        <div class="px-3 px-md-4 pb-4 position-relative" style="margin-top: -60px;">
-                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center align-items-sm-end gap-3 text-center text-sm-start">
+                        <!-- Avatar + Identidad + Mini Stats -->
+                        <div class="px-3 px-md-4 pb-4 position-relative" style="margin-top: -54px;">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center align-items-md-end gap-3 text-center text-md-start">
                                 
-                                <div class="d-flex flex-column flex-sm-row align-items-center align-items-sm-end gap-3 gap-md-4">
-                                    <!-- foto de perfil -->
-                                    <div class="position-relative" style="width: 110px; height: 110px; border: 4px solid #0f172a; border-radius: 50%; background-color: #1e293b; box-shadow: 0 4px 15px rgba(255,0,85,0.3); z-index: 2; flex-shrink: 0;">
-                                        {% if usuario.player_profile.avatar %}
-                                            <img src="{{ usuario.player_profile.avatar.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-                                        {% else %}
-                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="border-radius: 50%;">
-                                                <span class="font-urbanist fw-bold text-white" style="font-size: 2rem;">{{ usuario.username|slice:":2"|upper }}</span>
-                                            </div>
-                                        {% endif %}
+                                <div class="d-flex flex-column flex-md-row align-items-center align-items-md-end gap-3">
+                                    <!-- Foto de perfil -->
+                                    <div class="position-relative" style="width: 102px; height: 102px; border: 4px solid #0f172a; border-radius: 50%; background-color: #1e293b; box-shadow: 0 4px 18px rgba(255,0,85,0.35); z-index: 2; flex-shrink: 0;">
+                                        <div id="previewAvatarWrapper" class="w-100 h-100 overflow-hidden" style="border-radius: 50%;">
+                                            {% if usuario.player_profile.avatar %}
+                                                <img src="{{ usuario.player_profile.avatar.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="w-100 h-100 align-items-center justify-content-center" style="display: none;">
+                                                    <span class="font-urbanist fw-bold text-white" style="font-size: 1.9rem;">{{ usuario.username|slice:":2"|upper }}</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                                    <span class="font-urbanist fw-bold text-white" style="font-size: 1.9rem;">{{ usuario.username|slice:":2"|upper }}</span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
                                         
-                                        <label for="inputAvatar" class="position-absolute d-flex align-items-center justify-content-center shadow" style="bottom: 0px; right: -5px; width: 32px; height: 32px; background-color: #ff0055; border: 2px solid #0f172a; border-radius: 50%; cursor: pointer; transition: transform 0.2s ease;">
+                                        <label for="inputAvatar" class="position-absolute d-flex align-items-center justify-content-center shadow" style="bottom: 0px; right: -4px; width: 32px; height: 32px; background-color: #ff0055; border: 2px solid #0f172a; border-radius: 50%; cursor: pointer;">
                                             <i class="bi bi-camera-fill text-white" style="font-size: 0.8rem;"></i>
                                         </label>
                                         <input type="file" id="inputAvatar" name="avatar" accept="image/*" class="d-none">
                                     </div>
                                     
-                                    <!-- nombre y badges -->
-                                    <div class="pb-2">
-                                        <h2 class="mb-0 fw-bold font-urbanist text-white" style="font-size: clamp(1.4rem, 4vw, 2rem);">{{ usuario.name }}</h2>
-                                        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start gap-2 mt-1">
-                                            <span class="badge" style="background-color: rgba(255,0,85,0.1); color: #ff0055; border: 1px solid rgba(255,0,85,0.3);">Tag: {{ usuario.username }}</span>
+                                    <!-- Nombre, Equipo y Rol -->
+                                    <div class="pb-1">
+                                        <h2 class="mb-1 fw-bold font-urbanist text-white" style="font-size: clamp(1.35rem, 4vw, 1.9rem);">{{ usuario.name }}</h2>
+                                        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2">
+                                            <span class="badge" style="background-color: rgba(255,0,85,0.12); color: #ff4d88; border: 1px solid rgba(255,0,85,0.35);">@{{ usuario.username }}</span>
+                                            <span class="badge bg-dark border border-secondary text-info"><i class="bi bi-shield-fill me-1"></i> {{ usuario.player_profile.team_name|default:'Sin Equipo' }}</span>
                                             {% if usuario.role_type == 'coach' %}
                                                 <span class="badge bg-dark border border-secondary text-white"><i class="bi bi-headset text-info me-1"></i> Head Coach</span>
                                             {% else %}
@@ -601,132 +1007,304 @@
                                     </div>
                                 </div>
 
-                                <!-- botones-->
-                                <div class="pb-2 d-flex gap-2">
-                                    <button type="button" class="btn btn-sm btn-outline-light" style="border-color: #334155; font-size: 0.85rem;" title="Discord">
+                                <!-- Redes sociales -->
+                                <div class="pb-1 d-flex gap-2">
+                                    <span class="btn btn-sm disabled" style="background-color: #020617; border: 1px solid #1e293b; opacity: 0.85;" title="Discord (Próximamente)">
                                         <i class="bi bi-discord" style="color: #5865F2;"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-outline-light" style="border-color: #334155;" title="Twitch">
+                                    </span>
+                                    <span class="btn btn-sm disabled" style="background-color: #020617; border: 1px solid #1e293b; opacity: 0.85;" title="Twitch (Próximamente)">
                                         <i class="bi bi-twitch" style="color: #9146FF;"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-outline-light" style="border-color: #334155;" title="X / Twitter">
-                                        <i class="bi bi-twitter-x"></i>
-                                    </button>
+                                    </span>
+                                    <span class="btn btn-sm disabled" style="background-color: #020617; border: 1px solid #1e293b; opacity: 0.85;" title="X (Próximamente)">
+                                        <i class="bi bi-twitter-x text-white"></i>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Tira resumen competitiva del jugador -->
+                            <div class="row g-2 mt-3 pt-3 border-top border-secondary border-opacity-25 text-center">
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3" style="background-color: #020617; border: 1px solid #1e293b;">
+                                        <small class="d-block text-white-50 fw-bold" style="font-size: 0.6rem;">K/D RATIO</small>
+                                        <span class="font-urbanist fw-bold text-white fs-5">{{ kd_general|default:'0.00' }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3" style="background-color: #020617; border: 1px solid #1e293b;">
+                                        <small class="d-block text-white-50 fw-bold" style="font-size: 0.6rem;">WINRATE</small>
+                                        <span class="font-urbanist fw-bold text-success fs-5">{{ winrate_general|default:0 }}%</span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3" style="background-color: #020617; border: 1px solid #1e293b;">
+                                        <small class="d-block text-white-50 fw-bold" style="font-size: 0.6rem;">SESIONES</small>
+                                        <span class="font-urbanist fw-bold text-info fs-5">{{ historial_asistencias|length }}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- form de los textos -->
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="p-3 p-md-5 shadow-sm" style="background-color: rgba(15, 23, 42, 0.4); border: 1px solid #334155; border-radius: 16px;">
-                                <h5 class="fw-bold mb-4" style="color: #ff0055;"><i class="bi bi-gear-fill me-2"></i> Ajustes de la Cuenta</h5>
+                    <!-- Formulario de ajustes -->
+                    <div class="p-3 p-md-4 shadow-sm mb-3" style="background-color: rgba(15, 23, 42, 0.65); border: 1px solid #1e293b; border-radius: 16px;">
+                        <h6 class="fw-bold text-uppercase mb-3 font-urbanist" style="color: #ff0055; letter-spacing: 1px; font-size: 0.85rem;">
+                            <i class="bi bi-sliders me-2"></i> Ajustes de la Cuenta
+                        </h6>
 
-                                <div class="row">
-                                    <!-- nombre -->
-                                    <div class="col-12 col-md-6 mb-4">
-                                        <label class="form-label label-modal-custom fw-bold">Nombre del Operador</label>
-                                        <input type="text" name="name" value="{{ usuario.name }}" class="form-control form-box-gamer bg-dark text-white border-secondary">
-                                    </div>
-                                    <!-- rol-->
-                                    <div class="col-12 col-md-6 mb-4">
-                                        <label class="form-label label-modal-custom fw-bold">Rol Operativo Asignado</label>
-                                        <input type="text" value="{{ usuario.player_profile.position_role|default:'A Definir' }}" class="form-control form-box-gamer text-white" style="background-color: #0b1121; border: 1px dashed #334155; opacity: 0.7;" readonly disabled>
-                                    </div>
-                                </div>
-
-                                <!-- bio -->
-                                <div class="mb-4">
-                                    <label class="form-label label-modal-custom fw-bold">Biografía / Periféricos</label>
-                                    <textarea name="biography" rows="4" class="form-control form-box-gamer bg-dark text-white border-secondary" placeholder="Escribí sobre vos..." style="resize: none;">{{ usuario.player_profile.biography|default:'' }}</textarea>
-                                </div>
-                                
-                                <hr class="border-secondary mb-4" style="opacity: 0.2;">
-                                
-                                <div class="text-center text-md-end">
-                                    <button type="submit" class="btn btn-save-gamer w-100 w-md-auto px-5 py-2 fw-bold text-uppercase shadow" style="background: linear-gradient(45deg, #ff0055, #cc0044); color: white; border: none; border-radius: 8px;">
-                                        GUARDAR CONFIGURACIÓN
-                                    </button>
-                                </div>
+                        <div class="row">
+                            <div class="col-12 col-md-6 mb-3">
+                                <label class="form-label label-modal-custom fw-bold">Nombre del Operador</label>
+                                <input type="text" name="name" value="{{ usuario.name }}" class="form-control form-box-gamer bg-dark text-white border-secondary">
+                            </div>
+                            <div class="col-12 col-md-6 mb-3">
+                                <label class="form-label label-modal-custom fw-bold">Rol Operativo (Asignado por Coach)</label>
+                                <input type="text" value="{{ usuario.player_profile.position_role|default:'A Definir' }}" class="form-control form-box-gamer text-white" style="background-color: #020617; border: 1px dashed #334155; opacity: 0.75;" readonly disabled>
                             </div>
                         </div>
+
+                        <div class="mb-3">
+                            <label class="form-label label-modal-custom fw-bold">Biografía / Periféricos / Sensibilidad</label>
+                            <textarea name="biography" rows="3" class="form-control form-box-gamer bg-dark text-white border-secondary" placeholder="Ej: DPI 800 • Sens 12/12 • Mouse Logitech G Pro X..." style="resize: none;">{{ usuario.player_profile.biography|default:'' }}</textarea>
+                        </div>
+                        
+                        <div class="text-center text-md-end mt-3">
+                            <button type="submit" class="btn btn-save-gamer w-100 w-md-auto px-5 py-2 fw-bold text-uppercase shadow" style="background: linear-gradient(45deg, #ff0055, #cc0044); color: white; border: none; border-radius: 10px;">
+                                <i class="bi bi-check2-circle me-1"></i> Guardar Configuración
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cerrar sesion en mobile (en PC ya esta en el sidebar) -->
+                    <div class="d-md-none text-center mt-2">
+                        <a href="{% url 'logout' %}" class="btn w-100 py-2 fw-bold text-uppercase" style="background-color: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 10px; font-size: 0.8rem;">
+                            <i class="bi bi-box-arrow-right me-1"></i> Cerrar Sesión
+                        </a>
                     </div>
                 </form>
             </section>
 
-            <section id="section-miro" style="display: none;" class="dashboard-panel animate-fade-in">
-                <h1 class="font-urbanist fw-bold mb-4 fs-3 fs-md-1">PIZARRA STRATBOOK <span class="accent-text">MIRO</span></h1>
+            <section id="section-miro" style="display: none; animation: none; transform: none;" class="dashboard-panel">
+                <!-- Titulo mobile -->
+                <div class="d-md-none mb-3">
+                    <span class="mob-section-eyebrow">Estrategia</span>
+                    <h2 class="font-urbanist fw-bold m-0 mob-section-title">Pizarra <span class="accent-text">Miro</span></h2>
+                </div>
+                <!-- Titulo PC -->
+                <h1 class="d-none d-md-block font-urbanist fw-bold mb-4 fs-3 fs-md-1">PIZARRA STRATBOOK <span class="accent-text">MIRO</span></h1>
+
                 <div style="height: 70vh; border: 1px solid #334155; border-radius: 12px; overflow: hidden; background: #020617;">
-                    <iframe width="100%" height="100%" src="https://miro.com/app/live-embed/uXjVIfN6qy0=/?embedMode=view_only_without_ui&moveToViewport=-136889,-39560,76800,37800" frameborder="0" scrolling="no" allowfullscreen></iframe>
+                    <iframe width="100%" height="100%" style="display: block; width: 100% !important; height: 100% !important; border: 0;" src="https://miro.com/app/live-embed/uXjVIfN6qy0=/?embedMode=view_only_without_ui&moveToViewport=-136889,-39560,76800,37800" frameborder="0" scrolling="no" allowfullscreen></iframe>
                 </div>
             </section>
 
             <section id="section-attendance" style="display: none;" class="dashboard-panel animate-fade-in">
-                <h1 class="font-urbanist fw-bold mb-4 fs-3 fs-md-1">HISTORIAL DE <span class="accent-text">ASISTENCIAS</span></h1>
                 
-                <div class="p-3 p-md-4 shadow" style="background-color: rgba(15, 23, 42, 0.4); border: 1px solid #1e293b; border-radius: 12px;">
-                    <div class="table-responsive">
-                        <table class="table table-dark table-hover align-middle text-center text-nowrap m-0" style="--bs-table-bg: transparent;">
-                            <thead style="border-bottom: 2px solid #334155;">
-                                <tr class="text-white-50 small fw-bold" style="font-family: 'Urbanist';">
-                                    <th>FECHA</th>
-                                    <th>ENTRADA</th>
-                                    <th>SALIDA</th>
-                                    <th>DURACIÓN TOTAL</th>
-                                    <th>ESTADO</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for registro in historial_asistencias %}
-                                <tr style="border-bottom: 1px solid rgba(51, 65, 85, 0.3);">
-                                    <td class="fw-bold text-white">{{ registro.fecha|date:"d/m/Y" }}</td>
-                                    <td class="text-success fw-semibold">{{ registro.hora_entrada|time:"H:i" }} HS</td>
-                                    <td class="text-white-50">{% if registro.hora_salida %}{{ registro.hora_salida|time:"H:i" }} HS{% else %}--:-- HS{% endif %}</td>
-                                    <td>
+                <!-- VISTA MOBILE: FICHAJE + RESUMEN + TARJETAS APILADAS -->
+                <div class="d-md-none">
+                    <!-- Titulo unificado -->
+                    <div class="mb-3">
+                        <span class="mob-section-eyebrow">Control Operativo</span>
+                        <h2 class="font-urbanist fw-bold m-0 mob-section-title">Historial de <span class="accent-text">Asistencias</span></h2>
+                    </div>
+
+                    <!-- Fichaje rapido desde esta pestaña -->
+                    <div class="mob-card">
+                        <div class="mob-card-header">
+                            <span><i class="bi bi-broadcast me-1" style="color: #ff0055;"></i> Estado Actual</span>
+                            {% if estado_conexion == 'conectado' %}
+                                <span class="text-success fw-bold">● EN LÍNEA</span>
+                            {% else %}
+                                <span class="text-danger fw-bold">● FUERA DE LÍNEA</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                {% if estado_conexion == 'conectado' %}
+                                    <div class="fw-bold text-white small">Entrenamiento activo</div>
+                                    <small class="text-success font-monospace" style="font-size: 0.72rem;">Registrando asistencia...</small>
+                                {% else %}
+                                    <div class="fw-bold text-white small">Sin sesión activa</div>
+                                    <small class="text-white-50" style="font-size: 0.72rem;">Fichá acá al arrancar a entrenar</small>
+                                {% endif %}
+                            </div>
+
+                            <form action="{% url 'mark_attendance' %}" method="POST" class="m-0" onsubmit="localStorage.setItem('playerActiveSection', 'btn-show-attendance');">
+                                {% csrf_token %}
+                                <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
+                                <input type="hidden" name="mes" value="{{ mes_seleccionado }}">
+                                {% if estado_conexion == 'conectado' %}
+                                    <input type="hidden" name="nuevo_estado" value="desconectado">
+                                    <button type="submit" class="btn btn-sm btn-disconnect-fichaje px-3 py-2">FINALIZAR</button>
+                                {% else %}
+                                    <input type="hidden" name="nuevo_estado" value="conectado">
+                                    <button type="submit" class="btn btn-sm btn-connect-fichaje px-3 py-2">INICIAR</button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 2 KPIs Resumen -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="mob-kpi-box accent-pink">
+                                <small class="text-white-50 text-uppercase fw-bold d-block" style="font-size: 0.62rem;">Sesiones</small>
+                                <div class="font-urbanist fw-bold text-white fs-3 my-1">{{ historial_asistencias|length }}</div>
+                                <small class="text-white-50" style="font-size: 0.68rem;">Registros cargados</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mob-kpi-box accent-cyan">
+                                <small class="text-white-50 text-uppercase fw-bold d-block" style="font-size: 0.62rem;">Tiempo Total</small>
+                                <div class="font-urbanist fw-bold text-info fs-3 my-1">{{ tiempo_total_asistencia|default:'0h 0m' }}</div>
+                                <small class="text-white-50" style="font-size: 0.68rem;">Horas acumuladas</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Listado de asistencias en tarjetas (sin scroll horizontal) -->
+                    <div class="mob-agenda-day-title mb-2">Registros Recientes</div>
+
+                    {% for registro in historial_asistencias %}
+                        <div class="mob-card mob-att-card {% if not registro.hora_salida %}is-active{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <div class="fw-bold text-white" style="font-size: 0.9rem;">
+                                        {% if registro.event %}{{ registro.event.title }}{% else %}Entrenamiento Libre{% endif %}
+                                    </div>
+                                    <small class="text-white-50 font-monospace" style="font-size: 0.72rem;">
+                                        <i class="bi bi-calendar3 me-1" style="color: #ff0055;"></i>{{ registro.fecha|date:"d/m/Y" }}
+                                    </small>
+                                </div>
+
+                                {% if registro.hora_salida %}
+                                    <span class="mob-badge-done">✓ CERRADO</span>
+                                {% else %}
+                                    <span class="mob-status-pill online">● ACTIVO</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <div class="mob-stat-mini">
+                                        <small class="d-block text-white-50" style="font-size: 0.58rem;">ENTRADA</small>
+                                        <span class="fw-bold text-success font-monospace" style="font-size: 0.75rem;">{{ registro.hora_entrada|time:"H:i" }} HS</span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="mob-stat-mini">
+                                        <small class="d-block text-white-50" style="font-size: 0.58rem;">SALIDA</small>
+                                        <span class="fw-bold text-white font-monospace" style="font-size: 0.75rem;">
+                                            {% if registro.hora_salida %}{{ registro.hora_salida|time:"H:i" }} HS{% else %}--:--{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="mob-stat-mini">
+                                        <small class="d-block text-white-50" style="font-size: 0.58rem;">DURACIÓN</small>
                                         {% if registro.hora_salida %}
-                                            <span class="badge bg-info text-dark fw-bold px-2 py-1">{{ registro.duracion_display }}</span>
+                                            <span class="fw-bold text-info font-monospace" style="font-size: 0.75rem;">{{ registro.duracion_display }}</span>
                                         {% else %}
-                                            <span class="text-warning small"><i class="bi bi-hourglass-split me-1"></i> En curso</span>
+                                            <span class="fw-bold text-warning" style="font-size: 0.72rem;">En curso</span>
                                         {% endif %}
-                                    </td>
-                                    <td>
-                                        {% if registro.hora_salida %}
-                                            <span class="text-muted"><i class="bi bi-check-circle-fill text-success me-1"></i> Cerrado</span>
-                                        {% else %}
-                                            <span class="badge bg-success text-black fw-bold">● ACTIVO</span>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="5" class="text-muted py-4"><i class="bi bi-exclamation-circle me-2"></i> No tenés registros de asistencia guardados todavía.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="mob-empty-event">
+                            <div class="mob-empty-icon">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                            <h5 class="font-urbanist fw-bold text-white mb-1 fs-6">Sin registros todavía</h5>
+                            <p class="text-white-50 small mb-0" style="font-size: 0.78rem;">Tocá "INICIAR" arriba cuando empieces tu próxima sesión.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- VISTA PC: TABLA ORIGINAL INTACTA -->
+                <div class="d-none d-md-block">
+                    <h1 class="font-urbanist fw-bold mb-4 fs-3 fs-md-1">HISTORIAL DE <span class="accent-text">ASISTENCIAS</span></h1>
+                    
+                    <div class="p-3 p-md-4 shadow" style="background-color: rgba(15, 23, 42, 0.4); border: 1px solid #1e293b; border-radius: 12px;">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle text-center text-nowrap m-0" style="--bs-table-bg: transparent;">
+                                <thead style="border-bottom: 2px solid #334155;">
+                                    <tr class="text-white-50 small fw-bold" style="font-family: 'Urbanist';">
+                                        <th>FECHA</th>
+                                        <th>ENTRADA</th>
+                                        <th>SALIDA</th>
+                                        <th>DURACIÓN TOTAL</th>
+                                        <th>ESTADO</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for registro in historial_asistencias %}
+                                    <tr style="border-bottom: 1px solid rgba(51, 65, 85, 0.3);">
+                                        <td class="fw-bold text-white">{{ registro.fecha|date:"d/m/Y" }}</td>
+                                        <td class="text-success fw-semibold">{{ registro.hora_entrada|time:"H:i" }} HS</td>
+                                        <td class="text-white-50">{% if registro.hora_salida %}{{ registro.hora_salida|time:"H:i" }} HS{% else %}--:-- HS{% endif %}</td>
+                                        <td>
+                                            {% if registro.hora_salida %}
+                                                <span class="badge bg-info text-dark fw-bold px-2 py-1">{{ registro.duracion_display }}</span>
+                                            {% else %}
+                                                <span class="text-warning small"><i class="bi bi-hourglass-split me-1"></i> En curso</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if registro.hora_salida %}
+                                                <span class="text-muted"><i class="bi bi-check-circle-fill text-success me-1"></i> Cerrado</span>
+                                            {% else %}
+                                                <span class="badge bg-success text-black fw-bold">● ACTIVO</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-muted py-4"><i class="bi bi-exclamation-circle me-2"></i> No tenés registros de asistencia guardados todavía.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
+
             </section>
 
-            <section id="section-stats" style="display: none;">
-                <div>
+            <!-- Vista stats escritorio (sidebar PC) -->
+            <section id="section-stats" style="display: none;" class="dashboard-panel animate-fade-in">
+                <div class="player-stats-view">
                     {% include 'dashboard_stats.html' %}
                 </div>
             </section>
         </div>
+
+        <!-- Activacion inmediata antes del primer frame para evitar parpadeo al recargar -->
+        <script>
+            (function() {
+                const map = {
+                    'btn-show-dashboard': 'section-dashboard',
+                    'btn-show-calendar': 'section-calendar',
+                    'btn-show-profile': 'section-profile',
+                    'btn-show-miro': 'section-miro',
+                    'btn-show-attendance': 'section-attendance',
+                    'btn-show-stats': 'section-stats'
+                };
+                const saved = localStorage.getItem('playerActiveSection') || 'btn-show-dashboard';
+                const targetId = map[saved] || 'section-dashboard';
+                const el = document.getElementById(targetId);
+                if (el) el.style.display = 'block';
+            })();
+        </script>
 
         <div class="d-none d-md-flex justify-content-between align-items-center border-top border-secondary pt-3 mt-5" style="opacity: 0.85;">
             <p class="text-white small mb-0 font-urbanist">© 2026 Traino — Agenda E-sports</p>
         </div>
     </div>
 
-    <!-- bottom nav mobile -->
+    <!-- bottom nav mobile con Inicio centrado y destacado -->
     <nav class="mob-bottom-nav fixed-bottom d-flex d-md-none justify-content-around align-items-center">
-        <button type="button" id="btn-show-dashboard-mob" data-section="btn-show-dashboard" class="mob-nav-item active">
-            <i class="bi bi-house-door-fill"></i>
-            <span>Inicio</span>
-        </button>
         <button type="button" id="btn-show-calendar-mob" data-section="btn-show-calendar" class="mob-nav-item">
             <i class="bi bi-calendar-event"></i>
             <span>Eventos</span>
@@ -734,6 +1312,12 @@
         <button type="button" id="btn-show-attendance-mob" data-section="btn-show-attendance" class="mob-nav-item">
             <i class="bi bi-clock-history"></i>
             <span>Asistencia</span>
+        </button>
+        <button type="button" id="btn-show-dashboard-mob" data-section="btn-show-dashboard" class="mob-nav-item mob-nav-center active">
+            <div class="mob-nav-center-circle">
+                <i class="bi bi-house-door-fill"></i>
+            </div>
+            <span>Inicio</span>
         </button>
         <button type="button" id="btn-show-miro-mob" data-section="btn-show-miro" class="mob-nav-item">
             <i class="bi bi-controller"></i>
@@ -743,7 +1327,6 @@
             <i class="bi bi-person-fill"></i>
             <span>Perfil</span>
         </button>
-        <button type="button" id="btn-show-stats-mob" data-section="btn-show-stats" class="d-none"></button>
     </nav>
 
     {% for dia, horas in agenda.items %}
@@ -757,8 +1340,14 @@
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                             </div>
                             <div class="modal-body">
-                                <h4 class="text-white mb-2 fw-bold font-urbanist">{{ evento.title }}</h4>
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h4 class="text-white mb-0 fw-bold font-urbanist">{{ evento.title }}</h4>
+                                    {% if evento.ya_paso %}
+                                        <span class="badge bg-secondary text-white">✓ REALIZADA</span>
+                                    {% endif %}
+                                </div>
                                 <p class="mb-2"><strong>Tipo de Actividad:</strong> <span class="badge bg-secondary text-white">{{ evento.get_event_type_display }}</span></p>
+                                <p class="mb-2"><strong>Organizado por:</strong> <span class="text-white-50">{% if evento.coach %}Coach {{ evento.coach.name }} (@{{ evento.coach.username }}){% else %}Cuerpo Técnico{% endif %}</span></p>
                                 <p class="mb-2"><strong>Horario de Inicio:</strong> {{ hora }} hs</p>
                                 <p class="mb-2"><strong>Duración Asignada:</strong> {{ evento.duration_hours }} horas</p>
                                 <hr class="opacity-20 border-secondary">
@@ -800,6 +1389,31 @@
                     setTimeout(() => alerta.remove(), 500); 
                 });
             }, 4000);
+
+            const inputAvatar = document.getElementById('inputAvatar');
+            const previewAvatarWrapper = document.getElementById('previewAvatarWrapper');
+            if (inputAvatar && previewAvatarWrapper) {
+                inputAvatar.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const url = URL.createObjectURL(file);
+                        previewAvatarWrapper.innerHTML = `<img src="${url}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">`;
+                    }
+                });
+            }
+
+            const inputBanner = document.getElementById('inputBanner');
+            const previewBanner = document.getElementById('previewBanner');
+            if (inputBanner && previewBanner) {
+                inputBanner.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const url = URL.createObjectURL(file);
+                        previewBanner.style.backgroundImage = `url('${url}')`;
+                    }
+                });
+            }
+
             const links = {
                 'btn-show-dashboard': document.getElementById('section-dashboard'),
                 'btn-show-calendar': document.getElementById('section-calendar'),
@@ -809,7 +1423,7 @@
                 'btn-show-stats': document.getElementById('section-stats')
             };
 
-            function switchSection(btnId) {
+            window.switchSection = function(btnId) {
                 Object.keys(links).forEach(id => {
                     const btn = document.getElementById(id);
                     if (btn) btn.classList.remove('active');
@@ -826,15 +1440,22 @@
                 if (targetMobBtn) targetMobBtn.classList.add('active');
                 if (targetPanel) targetPanel.style.display = 'block';
 
+                if (btnId === 'btn-show-miro') {
+                    const miroFrame = document.getElementById('miroStratbookFrame');
+                    if (miroFrame && !miroFrame.getAttribute('src')) {
+                        miroFrame.setAttribute('src', miroFrame.getAttribute('data-src'));
+                    }
+                }
+
                 localStorage.setItem('playerActiveSection', btnId);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
+            };
 
             Object.keys(links).forEach(btnId => {
                 const btnElement = document.getElementById(btnId);
                 if (btnElement) {
                     btnElement.addEventListener('click', () => {
-                        switchSection(btnId);
+                        window.switchSection(btnId);
                     });
                 }
             });
@@ -842,17 +1463,22 @@
             document.querySelectorAll('.mob-nav-item').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const sectionId = btn.getAttribute('data-section');
-                    if (sectionId) switchSection(sectionId);
+                    if (sectionId) window.switchSection(sectionId);
                 });
             });
 
             const topProfileBtn = document.getElementById('mob-top-profile-btn');
             if (topProfileBtn) {
-                topProfileBtn.addEventListener('click', () => switchSection('btn-show-profile'));
+                topProfileBtn.addEventListener('click', () => window.switchSection('btn-show-profile'));
             }
 
             const cachedSection = localStorage.getItem('playerActiveSection') || 'btn-show-dashboard';
-            switchSection(cachedSection);
+            window.switchSection(cachedSection);
+
+            // Filtrar proximas vs realizadas y restaurar modo Lista/Grilla
+            filtrarEventosMobile('all', null);
+            const savedAgendaMode = localStorage.getItem('playerMobileAgendaMode') || 'list';
+            cambiarVistaAgendaMobile(savedAgendaMode);
 
             const alertaAsistencia = document.getElementById('alert-asistencia');
             if (alertaAsistencia) {
@@ -888,6 +1514,113 @@
 
             document.querySelectorAll('.mob-pill-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
+        }
+
+        function toggleDetallePartida(detailId, cardEl) {
+            const detail = document.getElementById(detailId);
+            const chevron = cardEl.querySelector('.match-chevron');
+            if (!detail) return;
+
+            const isHidden = detail.style.display === 'none' || detail.style.display === '';
+            detail.style.display = isHidden ? 'block' : 'none';
+            if (chevron) {
+                chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function cambiarVistaAgendaMobile(vista) {
+            const listView = document.getElementById('mob-cal-view-list');
+            const gridView = document.getElementById('mob-cal-view-grid');
+            const btnList = document.getElementById('btn-mob-view-list');
+            const btnGrid = document.getElementById('btn-mob-view-grid');
+
+            if (!listView || !gridView) return;
+
+            if (vista === 'grid') {
+                listView.style.display = 'none';
+                gridView.style.display = 'block';
+                if (btnList) btnList.classList.remove('active');
+                if (btnGrid) btnGrid.classList.add('active');
+            } else {
+                listView.style.display = 'block';
+                gridView.style.display = 'none';
+                if (btnList) btnList.classList.add('active');
+                if (btnGrid) btnGrid.classList.remove('active');
+            }
+
+            localStorage.setItem('playerMobileAgendaMode', vista);
+        }
+
+        function toggleRealizadasMobile() {
+            const pastList = document.getElementById('mob-past-list');
+            const chevron = document.getElementById('mob-past-chevron');
+            if (!pastList) return;
+
+            const isHidden = pastList.style.display === 'none' || pastList.style.display === '';
+            pastList.style.display = isHidden ? 'block' : 'none';
+            if (chevron) {
+                chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function filtrarEventosMobile(tipo, btn) {
+            if (btn) {
+                document.querySelectorAll('.mob-cal-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+
+            let visiblesProximos = 0;
+            document.querySelectorAll('.mob-upcoming-group').forEach(grupo => {
+                const eventos = grupo.querySelectorAll('.mob-event-item');
+                let visiblesEnDia = 0;
+
+                eventos.forEach(ev => {
+                    const coincide = (tipo === 'all' || ev.getAttribute('data-type') === tipo);
+                    ev.style.display = coincide ? 'block' : 'none';
+                    if (coincide) {
+                        visiblesEnDia++;
+                        visiblesProximos++;
+                    }
+                });
+
+                grupo.style.display = visiblesEnDia > 0 ? 'block' : 'none';
+            });
+
+            let visiblesPasados = 0;
+            document.querySelectorAll('.mob-past-group').forEach(grupo => {
+                const eventos = grupo.querySelectorAll('.mob-event-item');
+                let visiblesEnDia = 0;
+
+                eventos.forEach(ev => {
+                    const coincide = (tipo === 'all' || ev.getAttribute('data-type') === tipo);
+                    ev.style.display = coincide ? 'block' : 'none';
+                    if (coincide) {
+                        visiblesEnDia++;
+                        visiblesPasados++;
+                    }
+                });
+
+                grupo.style.display = visiblesEnDia > 0 ? 'block' : 'none';
+            });
+
+            const pastWrapper = document.getElementById('mob-past-wrapper');
+            const pastCount = document.getElementById('mob-past-count');
+            const upcomingEmpty = document.getElementById('mob-upcoming-empty');
+            const totalEmpty = document.getElementById('mob-agenda-empty');
+
+            if (pastCount) pastCount.textContent = visiblesPasados;
+            if (pastWrapper) pastWrapper.style.display = visiblesPasados > 0 ? 'block' : 'none';
+
+            if (visiblesProximos === 0 && visiblesPasados === 0) {
+                if (upcomingEmpty) upcomingEmpty.style.display = 'none';
+                if (totalEmpty) totalEmpty.style.display = 'block';
+            } else if (visiblesProximos === 0 && visiblesPasados > 0) {
+                if (upcomingEmpty) upcomingEmpty.style.display = 'block';
+                if (totalEmpty) totalEmpty.style.display = 'none';
+            } else {
+                if (upcomingEmpty) upcomingEmpty.style.display = 'none';
+                if (totalEmpty) totalEmpty.style.display = 'none';
+            }
         }
     </script>
     <script>

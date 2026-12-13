@@ -18,6 +18,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'cloudinary_storage',
+    'cloudinary',
     'traino',
 ]
 
@@ -74,7 +76,20 @@ USE_TZ = True
 # Archivos WhiteNoise
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME', 'mpjydvdu'),
+    'API_KEY': os.environ.get('CLOUDINARY_API_KEY', '788139343938979'),
+    'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET', '9b5RAYFTzuVBlAbgeJ_DlClLPtw'),
+}
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 STATICFILES_DIRS = [BASE_DIR / 'traino' / 'static']
 
 MEDIA_URL = '/media/'

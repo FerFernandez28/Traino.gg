@@ -19,6 +19,7 @@ from django.core.mail import send_mail
 from django.core.management import call_command
 from django.utils.html import strip_tags
 from django.conf import settings
+from django.utils import timezone
 
 MIRO_BOARDS = [
     {
@@ -40,6 +41,7 @@ def generar_agenda(mes_filtro=None):
     BLOQUES = [f"{h:02d}:00" for h in range(24)]
     
     hoy = datetime.date.today()
+    ahora_dt = datetime.datetime.now()
     anio = hoy.year
     
     try:
@@ -56,7 +58,7 @@ def generar_agenda(mes_filtro=None):
         fila_label = f"{dia_nombre} {dia:02d}/{mes:02d}"
         agenda[fila_label] = {bloque: None for bloque in BLOQUES}
         
-    eventos = Event.objects.filter(date__month=mes, date__year=anio)
+    eventos = Event.objects.select_related('coach').filter(date__month=mes, date__year=anio)
     
     for evento in eventos:
         dia_nombre = DIAS_SEMANA_ES[evento.date.weekday()]
@@ -65,6 +67,8 @@ def generar_agenda(mes_filtro=None):
         if fila_label in agenda:
             hora_inicio = evento.scheduled_time.hour
             duracion = evento.duration_hours if evento.duration_hours else 1
+            fin_evento = datetime.datetime.combine(evento.date, evento.scheduled_time) + datetime.timedelta(hours=duracion)
+            evento.ya_paso = fin_evento < ahora_dt
             
             for i in range(duracion):
                 hora_actual = hora_inicio + i
@@ -82,6 +86,8 @@ def index(request):
     return redirect('login')
 
 def home(request):
+    from django.db.models import Q
+
     # sesion y autenticacion
     usuario_id = request.session.get('usuario_id')
     if not usuario_id:
@@ -112,33 +118,56 @@ def home(request):
     mes_query = request.GET.get('mes_filtro')
     try:
         mes_seleccionado = int(mes_query)
+        if not (1 <= mes_seleccionado <= 12):
+            mes_seleccionado = timezone.localdate().month
     except (TypeError, ValueError):
-        mes_seleccionado = datetime.date.today().month
+        mes_seleccionado = timezone.localdate().month
         
     agenda, bloques_horarios = generar_agenda(mes_filtro=mes_seleccionado) if 'generar_agenda' in globals() else ([], [])
         
     historial_asistencias = []
+    total_minutos_asistencia = 0
     player_profile = getattr(usuario, 'player_profile', None)
     
     if player_profile:
-        asistencias_qs = Attendance.objects.filter(player=player_profile).order_by('-id')
+        asistencias_qs = Attendance.objects.select_related('event').filter(player=player_profile).order_by('-id')
         for item in asistencias_qs:
-            item.fecha = item.event.date if item.event else datetime.date.today()
+            item.fecha = item.event.date if item.event else (item.date or datetime.date.today())
             item.hora_entrada = item.check_in
             item.hora_salida = item.check_out
             if item.check_in and item.check_out:
                 dt_in = datetime.datetime.combine(item.fecha, item.check_in)
                 dt_out = datetime.datetime.combine(item.fecha, item.check_out)
                 diff = dt_out - dt_in
-                horas, rem = divmod(diff.seconds, 3600)
-                minutos, _ = divmod(rem, 60)
+                minutos_sesion = max(0, int(diff.total_seconds() // 60))
+                total_minutos_asistencia += minutos_sesion
+                horas, minutos = divmod(minutos_sesion, 60)
                 item.duracion_display = f"{horas}h {minutos}m"
             else:
                 item.duracion_display = "--h --m"
             historial_asistencias.append(item)
 
+    total_horas_asist, total_mins_asist = divmod(total_minutos_asistencia, 60)
+    tiempo_total_asistencia = f"{total_horas_asist}h {total_mins_asist}m"
+
+    # Estado online real desde Attendance (check_in activo sin check_out)
+    sesiones_activas_ids = set(
+        Attendance.objects.filter(
+            check_in__isnull=False,
+            check_out__isnull=True
+        ).values_list('player_id', flat=True)
+    )
+
+    todos_los_jugadores = list(Player.objects.select_related('user').filter(user__role_type='player'))
+    for p in todos_los_jugadores:
+        p.is_online = (p.id in sesiones_activas_ids) or (
+            usuario.role_type == 'player'
+            and player_profile is not None
+            and p.id == player_profile.id
+            and request.session.get('estado_conexion') == 'conectado'
+        )
+
     # pandas en home
-    todos_los_jugadores = Player.objects.select_related('user').filter(user__role_type='player')
     jugador_actual = None
 
     if usuario.role_type == 'player':
@@ -152,8 +181,8 @@ def home(request):
                 if MatchPerformance.objects.filter(player=p).exists():
                     jugador_actual = p
                     break
-            if not jugador_actual:
-                jugador_actual = todos_los_jugadores.first()
+            if not jugador_actual and todos_los_jugadores:
+                jugador_actual = todos_los_jugadores[0]
 
     sin_datos = True
     kd_general = winrate_general = hs_promedio = total_fk = total_clutches = 0
@@ -195,9 +224,12 @@ def home(request):
             mapas_winrate = json.dumps(stats_por_mapa['winrate'].round(1).tolist())
             historial_partidas = df.to_dict('records')
 
-    # Agenda global de eventos para todos (Coach y Players)
-    anio_actual = datetime.date.today().year
-    proximos_eventos = Event.objects.filter(date__month=mes_seleccionado, date__year=anio_actual).order_by('date', 'scheduled_time')[:3]
+    # Proximos eventos vigentes
+    hoy = datetime.date.today()
+    ahora = datetime.datetime.now().time()
+    proximos_eventos = Event.objects.filter(
+        Q(date__gt=hoy) | Q(date=hoy, scheduled_time__gte=ahora)
+    ).order_by('date', 'scheduled_time')[:3]
 
     # Asistencias globales para el panel del Coach
     asistencias = Attendance.objects.select_related('player__user', 'event').order_by('-event__date', '-check_in')
@@ -212,6 +244,8 @@ def home(request):
         'config': config_sistema,
         'miro_boards': globals().get('MIRO_BOARDS', []),
         'historial_asistencias': historial_asistencias,
+        'ultimo_registro': historial_asistencias[0] if historial_asistencias else None,
+        'tiempo_total_asistencia': tiempo_total_asistencia,
         'asistencias': asistencias,
         'proximos_eventos': proximos_eventos,
         
@@ -244,6 +278,8 @@ def home(request):
         return render(request, 'dashboard_coach.html', context)
         
     elif usuario.role_type == 'player':
+        context['mensaje_exito'] = request.session.pop('mensaje_exito', None)
+        context['mensaje_error'] = request.session.pop('mensaje_error', None)
         context['estado_conexion'] = request.session.get('estado_conexion', 'desconectado')
         context['mensaje_asistencia'] = request.session.pop('mensaje_asistencia', None)
         return render(request, 'dashboard_player.html', context)
@@ -385,38 +421,41 @@ class RegistrarAsistenciaController(View):
         jugador_id = request.POST.get('usuario_id')
         nuevo_estado = request.POST.get('nuevo_estado')
         mes = request.POST.get('mes')
-        
+
         try:
             player = User.objects.get(id=jugador_id).player_profile
-            eventos_hoy = Event.objects.filter(date=datetime.date.today())
+            hoy = datetime.date.today()
             ahora = datetime.datetime.now().time()
-            
+
             if nuevo_estado == 'conectado':
-                request.session['estado_conexion'] = 'conectado'
-                
-                if not eventos_hoy.exists():
-                    coach_comodin = User.objects.filter(role_type='coach').first()
-                    evento_autonomo = Event.objects.create(
-                        title="Sesión de Práctica Autónoma", event_type='training',
-                        date=datetime.date.today(), scheduled_time=ahora, duration_hours=1, coach=coach_comodin
+                sesion_abierta = Attendance.objects.filter(
+                    player=player, check_out__isnull=True
+                ).first()
+
+                if not sesion_abierta:
+                    evento_hoy = Event.objects.filter(date=hoy).first()
+                    Attendance.objects.create(
+                        event=evento_hoy,
+                        player=player,
+                        date=hoy,
+                        is_present=True,
+                        check_in=ahora,
+                        check_out=None
                     )
-                    Attendance.objects.create(event=evento_autonomo, player=player, is_present=True, check_in=ahora)
-                else:
-                    for evento in eventos_hoy:
-                        Attendance.objects.update_or_create(
-                            event=evento, player=player, defaults={'is_present': True, 'check_in': ahora}
-                        )
+                request.session['estado_conexion'] = 'conectado'
                 request.session['mensaje_asistencia'] = "Has cambiado tu estado a CONECTADO. ¡Buen entrenamiento!"
             else:
-                request.session['estado_conexion'] = 'desconectado'
-                asistencias_hoy = Attendance.objects.filter(player=player, event__date=datetime.date.today())
-                for asist in asistencias_hoy:
+                asistencias_abiertas = Attendance.objects.filter(
+                    player=player, check_out__isnull=True
+                )
+                for asist in asistencias_abiertas:
                     asist.check_out = ahora
                     asist.save()
+                request.session['estado_conexion'] = 'desconectado'
                 request.session['mensaje_asistencia'] = "Te has desconectado del panel."
         except Exception as e:
             request.session['mensaje_asistencia'] = f"Error de persistencia en Asistencia: {str(e)}"
-        
+
         url = f'/home?usuario_id={jugador_id}'
         if mes: url += f'&mes_filtro={mes}'
         return redirect(url)
@@ -442,8 +481,8 @@ class EditarEventoController(View):
     
 class EditarPerfilController(View):
     def post(self, request):
-        usuario_id = request.POST.get('usuario_id')
-        nuevo_nombre = request.POST.get('name')
+        usuario_id = request.POST.get('usuario_id') or request.session.get('usuario_id')
+        nuevo_nombre = request.POST.get('name', '').strip()
         biografia_web = request.POST.get('biography', '').strip()
         avatar_web = request.FILES.get('avatar')
         banner_web = request.FILES.get('banner')
@@ -459,7 +498,13 @@ class EditarPerfilController(View):
                 usuario_actual.save()
 
             # Usamos Player como perfil unico/general para el usuario
-            profile, _ = Player.objects.get_or_create(user=usuario_actual)
+            profile, _ = Player.objects.get_or_create(
+                user=usuario_actual,
+                defaults={
+                    'position_role': 'A Definir',
+                    'team_name': 'Sin Equipo'
+                }
+            )
 
             if 'biography' in request.POST:
                 profile.biography = biografia_web

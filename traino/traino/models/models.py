@@ -1,4 +1,5 @@
 from django.db import models
+import datetime
 
 class User(models.Model):
     ROLE_CHOICES = [
@@ -56,16 +57,18 @@ class Event(models.Model):
     
 class Attendance(models.Model):
     # Eventos_idEventos INT
-    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='attendances')
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='attendances', null=True, blank=True)
     # Jugadores_Usuarios_idUsuarios INT(perfil de Player)
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='attendances')
+    date = models.DateField(default=datetime.date.today)
     is_present = models.BooleanField(default=False) 
     check_in = models.TimeField(null=True, blank=True)
     check_out = models.TimeField(null=True, blank=True)
 
     def __str__(self):
         estado = "Presente" if self.is_present else "Ausente"
-        return f"{self.player.user.username} en {self.event.title}: {estado}"
+        titulo = self.event.title if self.event else "Entrenamiento Libre"
+        return f"{self.player.user.username} en {titulo}: {estado}"
 
 class CompetitiveTeam2026(models.Model):
     REGIONES_CHOICES = [
