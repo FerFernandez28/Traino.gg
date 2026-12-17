@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Traino - Panel del Coach</title>
-    <!--pwa -->
     <link rel="manifest" href="{% static 'manifest.json' %}">
     <meta name="theme-color" content="#ff0055">
     <meta name="mobile-web-app-capable" content="yes">
@@ -18,10 +17,14 @@
 </head>
 <body>
 
+    <div class="d-none d-md-block">
+        {% include 'components/sidebar.html' %}
+    </div>
+
     <div class="main-wrapper-content">
         
         <div>
-            <!-- Topbar Global Mobile -->
+            <!-- Topbar Mobile -->
             <div class="d-flex d-md-none justify-content-between align-items-center mob-topbar">
                 <div class="d-flex align-items-center gap-2">
                     <span class="font-urbanist fw-bold text-white" style="font-size: 1.25rem; letter-spacing: 0.5px;">
@@ -46,25 +49,7 @@
                 </div>
             </div>
 
-            <!-- Barra de Navegación Superior PC -->
-            <div class="d-none d-md-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-25">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="font-urbanist fw-bold text-white fs-4">TRAINO<span class="accent-text">.GG</span></span>
-                    <span class="badge font-monospace" style="background-color: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 0.68rem;">COACH</span>
-                </div>
-
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" id="btn-show-dashboard" class="btn btn-sm btn-outline-light active" onclick="switchSection('btn-show-dashboard')">Inicio</button>
-                    <button type="button" id="btn-show-calendar" class="btn btn-sm btn-outline-light" onclick="switchSection('btn-show-calendar')">Agenda</button>
-                    <button type="button" id="btn-show-attendance" class="btn btn-sm btn-outline-light" onclick="switchSection('btn-show-attendance')">Roster</button>
-                    <button type="button" id="btn-show-stats" class="btn btn-sm btn-outline-light" onclick="switchSection('btn-show-stats')">Stats</button>
-                    <button type="button" id="btn-show-miro" class="btn btn-sm btn-outline-light" onclick="switchSection('btn-show-miro')">Pizarra</button>
-                    <button type="button" id="btn-show-profile" class="btn btn-sm btn-outline-light" onclick="switchSection('btn-show-profile')">Perfil</button>
-                    <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-danger ms-2" title="Cerrar Sesión"><i class="bi bi-box-arrow-right"></i></a>
-                </div>
-            </div>
-
-            <!-- Filtro de Mes + Título Agenda Mobile (solo visible en Agenda) -->
+            <!-- Filtro de Mes -->
             <div class="d-flex justify-content-between justify-content-md-end align-items-center mb-3" id="barra-filtro-mes" style="display: none !important;">
                 <div class="d-md-none">
                     <span class="mob-section-eyebrow" style="color: #fbbf24;">Planificación</span>
@@ -89,9 +74,8 @@
                 <div class="alert alert-danger bg-danger text-white border-0 text-center fw-bold mb-4">{{ mensaje_error }}</div>
             {% endif %}
 
-            <!-- PANEL INICIO / RESUMEN DEL COACH -->
+            <!-- Inicio -->
             <section id="section-dashboard" class="dashboard-panel animate-fade-in">
-                <!-- Encabezado Mobile -->
                 <div class="d-flex d-md-none justify-content-between align-items-end mb-3">
                     <div>
                         <span class="mob-section-eyebrow" style="color: #fbbf24;">Staff Técnico</span>
@@ -102,7 +86,6 @@
                     </button>
                 </div>
 
-                <!-- Encabezado PC -->
                 <div class="d-none d-md-flex align-items-center justify-content-between gap-3 mb-4 px-3">
                     <div>
                         <h1 class="font-urbanist fw-bold mb-0 fs-1">PANEL DEL <span style="color: #ff0055;">COACH</span></h1>
@@ -117,7 +100,6 @@
                 <div class="row g-3 g-md-4 px-0 px-md-3 mt-1">
                     <div class="col-12 col-xl-8">
                         <div class="row g-3 g-md-4 mb-3 mb-md-4">
-                            <!-- Winrate del Equipo -->
                             <div class="col-6 col-md-6">
                                 <div class="p-3 p-md-4 h-100 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #0f172a, rgba(255, 0, 85, 0.05)); border: 1px solid #1e293b; border-radius: 16px;">
                                     <div class="position-absolute d-none d-sm-block" style="top: -20px; right: -20px; font-size: 8rem; color: rgba(255,0,85,0.05); transform: rotate(15deg);"><i class="bi bi-trophy-fill"></i></div>
@@ -139,7 +121,6 @@
                                 </div>
                             </div>
                             
-                            <!-- Plantel Activo -->
                             <div class="col-6 col-md-6">
                                 <div class="p-3 p-md-4 h-100 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #0f172a, rgba(245, 158, 11, 0.06)); border: 1px solid #1e293b; border-radius: 16px;">
                                     <div class="position-absolute d-none d-sm-block" style="top: -20px; right: -20px; font-size: 8rem; color: rgba(245, 158, 11, 0.05); transform: rotate(-15deg);"><i class="bi bi-people-fill"></i></div>
@@ -159,7 +140,6 @@
                             </div>
                         </div>
 
-                        <!-- Próximos Eventos del Equipo -->
                         <div class="p-3 p-md-4 shadow-sm" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px;">
                             <div class="d-flex justify-content-between align-items-center gap-2 mb-3 mb-md-4">
                                 <h4 class="text-uppercase mb-0 font-urbanist fw-bold text-white" style="font-size: 0.78rem; letter-spacing: 1.4px;">Próximos Eventos</h4>
@@ -206,7 +186,6 @@
                     </div>
 
                     <div class="col-12 col-xl-4">
-                        <!-- Jugadores del Equipo con avatar circular y estado de conexión -->
                         <div class="p-3 p-md-4 shadow-sm mb-3 mb-md-4" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px;">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="text-white fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">Jugadores del Equipo</span>
@@ -219,7 +198,6 @@
                                 {% for p in todos_los_jugadores %}
                                     <div class="p-2 px-3 rounded-3 d-flex align-items-center justify-content-between" style="background-color: #020617; border: 1px solid #1e293b;">
                                         <div class="d-flex align-items-center gap-3">
-                                            <!-- Avatar circular + punto de conexión -->
                                             <div class="position-relative" style="width: 44px; height: 44px; flex-shrink: 0;">
                                                 <img src="{% if p.player_profile.avatar %}{{ p.player_profile.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ p.name }}&background=1e293b&color=fff{% endif %}" class="rounded-circle w-100 h-100" style="object-fit: cover; border: 2px solid #334155;">
                                                 <span class="position-absolute bottom-0 end-0 rounded-circle" style="width: 12px; height: 12px; background-color: #64748b; border: 2px solid #020617;" title="Desconectado"></span>
@@ -248,7 +226,6 @@
                             </div>
                         </div>
 
-                        <!-- Accesos Rápidos (Solo PC) -->
                         <div class="d-none d-md-block p-4 shadow-sm" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px;">
                             <h4 class="text-uppercase mb-3 font-urbanist fw-bold text-white-50" style="font-size: 0.75rem; letter-spacing: 1.4px;">Accesos Rápidos</h4>
                             
@@ -265,9 +242,8 @@
                 </div>
             </section>
 
-            <!-- AGENDA DEL EQUIPO (GRILLA POR DEFECTO EN MOBILE + LISTA LIMPIA) -->
+            <!-- Agenda -->
             <section id="section-calendar" class="dashboard-panel animate-fade-in" style="display: none;">
-                <!-- Barra de acciones Mobile -->
                 <div class="d-flex d-md-none justify-content-between align-items-center gap-2 mb-3">
                     <span id="hintCoachAgendaGrilla" class="text-white-50" style="font-size: 0.72rem;">
                         <i class="bi bi-hand-index-thumb me-1" style="color: #ff0055;"></i> Tocá un horario libre
@@ -287,7 +263,7 @@
                     </div>
                 </div>
 
-                <!-- VISTA MOBILE 1 (POR DEFECTO): GRILLA COMPACTA INTERACTIVA -->
+                <!-- Grilla Mobile -->
                 <div id="coachMobAgendaGrilla" class="d-md-none mb-3">
                     <div class="mob-grid-container">
                         <table class="mob-grid-table">
@@ -324,7 +300,7 @@
                     </div>
                 </div>
 
-                <!-- VISTA MOBILE 2: LISTA SOLO CON EVENTOS CARGADOS -->
+                <!-- Lista Mobile -->
                 <div id="coachMobAgendaLista" class="d-md-none mb-3" style="display: none;">
                     {% for dia, horas in agenda.items %}
                         {% for hora, evento in horas.items %}
@@ -368,7 +344,7 @@
                     {% endif %}
                 </div>
 
-                <!-- VISTA PC: GRILLA COMPLETA -->
+                <!-- Grilla PC -->
                 <div class="d-none d-md-block agenda-container mb-4 table-responsive" id="agendaScrollContainer" style="border-radius: 12px; border: 1px solid #1e293b;">
                     <table class="table align-middle m-0 table-agenda text-nowrap">
                         <thead>
@@ -428,7 +404,6 @@
                     </table>
                 </div>
 
-                <!-- Leyenda de colores -->
                 <div class="d-flex gap-2 gap-md-3 justify-content-center mt-3 mt-md-4 flex-wrap" style="font-size: 0.76rem;">
                     <div class="d-flex align-items-center gap-2"><div style="width: 12px; height: 12px; background-color: #dcfce7; border-left: 3px solid #22c55e; border-radius: 3px;"></div><span class="text-white-50">Entrenamiento</span></div>
                     <div class="d-flex align-items-center gap-2"><div style="width: 12px; height: 12px; background-color: #dbeafe; border-left: 3px solid #3b82f6; border-radius: 3px;"></div><span class="text-white-50">Scrims / Partidos</span></div>
@@ -438,7 +413,7 @@
                 </div>
             </section>
 
-            <!-- ESTADÍSTICAS POR JUGADOR -->
+            <!-- Estadísticas -->
             <section id="section-stats" style="display: none;">
                 <div class="d-md-none mb-2">
                     <span class="mob-section-eyebrow" style="color: #fbbf24;">Rendimiento</span>
@@ -449,25 +424,21 @@
                 </div>
             </section>
 
-            <!-- PERFIL DEL COACH -->
+            <!-- Perfil -->
             <section id="section-profile" style="display: none;" class="dashboard-panel animate-fade-in">
-                <!-- Encabezado Mobile -->
                 <div class="d-md-none mb-3">
                     <span class="mob-section-eyebrow" style="color: #fbbf24;">Staff Técnico</span>
                     <h2 class="font-urbanist fw-bold m-0 mob-section-title">Perfil del <span class="accent-text">Coach</span></h2>
                 </div>
 
-                <!-- Encabezado PC -->
                 <h1 class="d-none d-md-block font-urbanist fw-bold mb-4 fs-1">EXPEDIENTE DEL <span style="color: #ff0055;">COACH</span></h1>
 
                 <form action="{% url 'update_profile' %}" method="POST" enctype="multipart/form-data" onsubmit="localStorage.setItem('coachActiveSection', 'btn-show-profile');">
                     {% csrf_token %}
                     <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
 
-                    <!-- Card Header: Banner + Avatar -->
                     <div class="card mb-3 mb-md-4 shadow-sm" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden;">
                         
-                        <!-- Fondo Banner -->
                         <div id="containerBannerCoach" style="height: 155px; 
                                     background: url('{% if usuario.player_profile.banner %}{{ usuario.player_profile.banner.url }}{% else %}https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1470&auto=format&fit=crop{% endif %}') center/cover no-repeat; 
                                     position: relative;">
@@ -479,24 +450,24 @@
                             <input type="file" id="inputBannerCoach" name="banner" accept="image/*" class="d-none" onchange="previewImagen(this, 'containerBannerCoach', true)">
                         </div>
 
-                        <!-- Info Superpuesta (Avatar + Badges + Resumen) -->
                         <div class="px-3 px-md-4 pb-4 position-relative" style="margin-top: -54px;">
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center align-items-md-end gap-3 text-center text-md-start">
                                 
                                 <div class="d-flex flex-column flex-md-row align-items-center align-items-md-end gap-3">
-                                    <!-- Foto de perfil Avatar con aro dorado -->
                                     <div class="position-relative" style="width: 104px; height: 104px; border: 3px solid #f59e0b; border-radius: 50%; background-color: #1e293b; box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35); z-index: 2; flex-shrink: 0;">
-                                        {% if usuario.player_profile.avatar %}
-                                            <img id="imgAvatarCoach" src="{{ usuario.player_profile.avatar.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" onerror="this.style.display='none'; document.getElementById('imgAvatarCoachPlaceholder').classList.remove('d-none');">
-                                            <div id="imgAvatarCoachPlaceholder" class="w-100 h-100 d-none align-items-center justify-content-center" style="border-radius: 50%;">
-                                                <span class="font-urbanist fw-bold text-white" style="font-size: 1.9rem;">{{ usuario.username|slice:":2"|upper }}</span>
-                                            </div>
-                                        {% else %}
-                                            <div id="imgAvatarCoachPlaceholder" class="w-100 h-100 d-flex align-items-center justify-content-center" style="border-radius: 50%;">
-                                                <span class="font-urbanist fw-bold text-white" style="font-size: 1.9rem;">{{ usuario.username|slice:":2"|upper }}</span>
-                                            </div>
-                                            <img id="imgAvatarCoach" src="" alt="Avatar" class="d-none" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-                                        {% endif %}
+                                        <div class="w-100 h-100 overflow-hidden" style="border-radius: 50%;">
+                                            {% if usuario.player_profile.avatar %}
+                                                <img id="imgAvatarCoach" src="{{ usuario.player_profile.avatar.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; document.getElementById('imgAvatarCoachPlaceholder').style.display='flex';">
+                                                <div id="imgAvatarCoachPlaceholder" class="w-100 h-100 align-items-center justify-content-center" style="display: none;">
+                                                    <span class="font-urbanist fw-bold text-white" style="font-size: 1.9rem; line-height: 1;">{{ usuario.username|slice:":2"|upper }}</span>
+                                                </div>
+                                            {% else %}
+                                                <div id="imgAvatarCoachPlaceholder" class="w-100 h-100 align-items-center justify-content-center" style="display: flex;">
+                                                    <span class="font-urbanist fw-bold text-white" style="font-size: 1.9rem; line-height: 1;">{{ usuario.username|slice:":2"|upper }}</span>
+                                                </div>
+                                                <img id="imgAvatarCoach" src="" alt="Avatar" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                                            {% endif %}
+                                        </div>
                                         
                                         <label for="inputAvatarCoach" class="position-absolute d-flex align-items-center justify-content-center shadow" style="bottom: 0px; right: -4px; width: 32px; height: 32px; background: linear-gradient(135deg, #ff0055, #d97706); border: 2px solid #0f172a; border-radius: 50%; cursor: pointer;">
                                             <i class="bi bi-camera-fill text-white" style="font-size: 0.8rem;"></i>
@@ -504,7 +475,6 @@
                                         <input type="file" id="inputAvatarCoach" name="avatar" accept="image/*" class="d-none" onchange="previewImagen(this, 'imgAvatarCoach', false)">
                                     </div>
                                     
-                                    <!-- Nombre y Badges -->
                                     <div class="pb-1">
                                         <h2 class="mb-1 fw-bold font-urbanist text-white" style="font-size: clamp(1.35rem, 4vw, 1.95rem);">{{ usuario.name }}</h2>
                                         <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2">
@@ -516,7 +486,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Redes Sociales -->
                                 <div class="pb-1 d-flex gap-2">
                                     <span class="btn btn-sm disabled" style="background-color: #020617; border: 1px solid #1e293b; opacity: 0.85;" title="Discord (Próximamente)">
                                         <i class="bi bi-discord" style="color: #5865F2;"></i>
@@ -530,7 +499,6 @@
                                 </div>
                             </div>
 
-                            <!-- Tira resumen del Equipo -->
                             <div class="row g-2 mt-3 pt-3 border-top border-secondary border-opacity-25 text-center">
                                 <div class="col-4">
                                     <div class="p-2 rounded-3" style="background-color: #020617; border: 1px solid #1e293b;">
@@ -554,7 +522,6 @@
                         </div>
                     </div>
 
-                    <!-- Formulario de Configuración -->
                     <div class="p-3 p-md-4 shadow-sm mb-3" style="background-color: rgba(15, 23, 42, 0.65); border: 1px solid #1e293b; border-radius: 16px;">
                         <h6 class="fw-bold text-uppercase mb-3 font-urbanist" style="color: #fbbf24; letter-spacing: 1px; font-size: 0.85rem;">
                             <i class="bi bi-sliders me-2"></i> Configuración de Cuenta
@@ -576,14 +543,13 @@
                             <textarea name="biography" rows="3" class="form-control form-box-gamer bg-dark text-white border-secondary" placeholder="Escribí notas para el equipo o tu experiencia..." style="resize: none;">{{ usuario.player_profile.biography|default:'' }}</textarea>
                         </div>
                         
-                        <div class="text-center text-md-end mt-3">
-                            <button type="submit" class="btn btn-save-gamer w-100 w-md-auto px-5 py-2 fw-bold text-uppercase shadow" style="background: linear-gradient(45deg, #ff0055, #d97706); color: white; border: none; border-radius: 10px;">
+                        <div class="d-grid d-md-flex justify-content-md-end mt-3">
+                            <button type="submit" class="btn btn-save-gamer px-4 py-2 fw-bold text-uppercase shadow-sm" style="background: linear-gradient(135deg, #ff0055, #cc0044); color: white; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 10px; font-size: 0.82rem; letter-spacing: 0.5px;">
                                 <i class="bi bi-check2-circle me-1"></i> Guardar Configuración
                             </button>
                         </div>
                     </div>
 
-                    <!-- Cerrar Sesión en Mobile -->
                     <div class="d-md-none text-center mt-2">
                         <a href="{% url 'logout' %}" class="btn w-100 py-2 fw-bold text-uppercase" style="background-color: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 10px; font-size: 0.8rem;">
                             <i class="bi bi-box-arrow-right me-1"></i> Cerrar Sesión
@@ -592,7 +558,7 @@
                 </form>
             </section>
 
-            <!-- PIZARRA MIRO -->
+            <!-- Pizarra Miro -->
             <section id="section-miro" style="display: none; animation: none; transform: none;" class="dashboard-panel">
                 <div class="d-md-none mb-3">
                     <span class="mob-section-eyebrow" style="color: #fbbf24;">Estrategia</span>
@@ -605,15 +571,13 @@
                 </div>
             </section>
 
-            <!-- ROSTER Y ASISTENCIAS -->
+            <!-- Roster y Asistencias -->
             <section id="section-attendance" class="dashboard-panel animate-fade-in" style="display: none;">
-                <!-- Encabezado Mobile -->
                 <div class="d-md-none mb-3">
                     <span class="mob-section-eyebrow" style="color: #fbbf24;">Equipo</span>
                     <h2 class="font-urbanist fw-bold m-0 mob-section-title">Roster y <span class="accent-text">Asistencias</span></h2>
                 </div>
 
-                <!-- Encabezado PC -->
                 <div class="d-none d-md-flex justify-content-between align-items-center gap-3 mb-4">
                     <div>
                         <h3 class="font-urbanist fw-bold mb-1 fs-3">ROSTER Y HISTORIAL DE <span style="color: #ff0055;">ASISTENCIAS</span></h3>
@@ -621,7 +585,6 @@
                     </div>
                 </div>
 
-                <!-- Plantel del Equipo con avatar circular y estado de conexión -->
                 <div class="mob-card mb-3 mb-md-4" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 16px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <span class="text-white fw-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 1px;">
@@ -635,7 +598,6 @@
                             <div class="col-12 col-md-4">
                                 <div class="p-2 px-3 rounded-3 d-flex align-items-center justify-content-between" style="background-color: #020617; border: 1px solid #1e293b;">
                                     <div class="d-flex align-items-center gap-3">
-                                        <!-- Avatar circular + punto de conexión -->
                                         <div class="position-relative" style="width: 44px; height: 44px; flex-shrink: 0;">
                                             <img src="{% if p.player_profile.avatar %}{{ p.player_profile.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ p.name }}&background=1e293b&color=fff{% endif %}" class="rounded-circle w-100 h-100" style="object-fit: cover; border: 2px solid #334155;">
                                             <span class="position-absolute bottom-0 end-0 rounded-circle" style="width: 12px; height: 12px; background-color: #64748b; border: 2px solid #020617;" title="Desconectado"></span>
@@ -664,7 +626,6 @@
                     </div>
                 </div>
 
-                <!-- Contenedor integrado de Asistencias + Historial -->
                 <div class="p-3 p-md-4 shadow-sm" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <span class="text-white fw-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 1px;">
@@ -673,7 +634,6 @@
                         <span class="text-white-50 font-monospace" style="font-size: 0.68rem;">Historial de fichajes</span>
                     </div>
 
-                    <!-- Cards de Métricas de Asistencia -->
                     <div class="row g-2 g-md-3 mb-3">
                         <div class="col-6 col-md-3">
                             <div class="p-3 text-center" style="background-color: #020617; border: 1px solid #1e293b; border-radius: 12px;">
@@ -691,7 +651,7 @@
                         </div>
                     </div>
 
-                    <!-- Vista Mobile: Lista integrada de Fichajes -->
+                    <!-- Lista Mobile -->
                     <div class="d-md-none d-flex flex-column gap-2">
                         {% for ficha in asistencias %}
                             <div class="p-3 rounded-3" style="background-color: #020617; border: 1px solid #1e293b; border-left: 3px solid {% if ficha.is_present and not ficha.check_out %}#22c55e{% elif ficha.is_present %}#64748b{% else %}#ef4444{% endif %};">
@@ -736,7 +696,7 @@
                         {% endfor %}
                     </div>
 
-                    <!-- Vista PC: Tabla Gamer de Asistencias -->
+                    <!-- Tabla PC -->
                     <div class="d-none d-md-block table-responsive mt-2">
                         <table class="table table-dark table-hover align-middle text-nowrap mb-0" style="background-color: transparent;">
                             <thead>
@@ -834,7 +794,7 @@
 
     </div>
 
-    <!-- Bottom Navigation Mobile (misma estética e iconos que Player) -->
+    <!-- Navegación Mobile -->
     <nav class="d-flex d-md-none fixed-bottom justify-content-around align-items-center mob-bottom-nav">
         <button type="button" class="mob-nav-item" data-mob-nav="btn-show-calendar" onclick="switchSection('btn-show-calendar')">
             <i class="bi bi-calendar-week"></i>
@@ -864,7 +824,7 @@
         </button>
     </nav>
 
-    <!-- Modales de Edición de Eventos -->
+    <!-- Modales de Edición -->
     {% for dia, horas in agenda.items %}
         {% for hora, evento in horas.items %}
             {% if evento and evento != 'spanned' %}
@@ -921,7 +881,7 @@
         {% endfor %}
     {% endfor %}
 
-    <!-- Modal Crear Evento (Compacto para Mobile y PC) -->
+    <!-- Modal Crear Evento -->
     <div class="modal fade" id="modalCrearEvento" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content text-start text-white">
@@ -1151,7 +1111,10 @@
             function switchSection(sectionId) {
                 Object.keys(links).forEach(id => {
                     const btn = document.getElementById(id);
-                    if(btn) btn.classList.remove('active');
+                    if(btn) {
+                        btn.classList.remove('active', 'text-white');
+                        btn.classList.add('text-white-50');
+                    }
                     if(links[id]) links[id].style.display = 'none';
                 });
 
@@ -1161,7 +1124,10 @@
                 const targetMobBtn = document.querySelector(`[data-mob-nav="${sectionId}"]`);
                 const targetPanel = links[sectionId];
 
-                if (targetBtn) targetBtn.classList.add('active');
+                if (targetBtn) {
+                    targetBtn.classList.add('active', 'text-white');
+                    targetBtn.classList.remove('text-white-50');
+                }
                 if (targetMobBtn) targetMobBtn.classList.add('active');
                 if (targetPanel) targetPanel.style.display = 'block';
 
@@ -1221,9 +1187,9 @@
                     } else {
                         const img = document.getElementById(elementId);
                         const placeholder = document.getElementById(elementId + 'Placeholder');
-                        if (placeholder) placeholder.classList.add('d-none');
+                        if (placeholder) placeholder.style.display = 'none';
                         img.src = e.target.result;
-                        img.classList.remove('d-none');
+                        img.style.display = 'block';
                     }
                 };
                 reader.readAsDataURL(input.files[0]);

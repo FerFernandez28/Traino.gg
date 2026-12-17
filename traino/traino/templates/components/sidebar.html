@@ -1,4 +1,4 @@
-<!-- btn hambur -->
+<!-- Boton mobile -->
 <div class="d-md-none position-fixed top-0 start-0 m-3" style="z-index: 1045;">
     <button class="btn btn-dark border-secondary text-danger shadow p-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
         <i class="bi bi-list fs-3"></i>
@@ -7,14 +7,27 @@
 
 <div class="offcanvas-md offcanvas-start text-white border-end border-secondary d-flex flex-column" tabindex="-1" id="sidebarMenu" style="background-color: #020617; min-width: 260px; width: 260px;">
     
+    <!-- Logo y Rol -->
     <div class="offcanvas-header d-flex justify-content-between align-items-center p-3 border-bottom border-secondary border-opacity-25">
-        <a class="text-decoration-none fw-bold fs-4 font-urbanist text-white" href="#">
-            TRAINO<span style="color: #ff0055;">.GG</span>
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a class="text-decoration-none fw-bold fs-4 font-urbanist text-white" href="#">
+                TRAINO<span style="color: #ff0055;">.GG</span>
+            </a>
+            {% if usuario.role_type == 'coach' %}
+                <span class="badge font-monospace" style="background-color: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 0.62rem; letter-spacing: 1px;">
+                    COACH
+                </span>
+            {% else %}
+                <span class="badge font-monospace" style="background-color: rgba(59, 130, 246, 0.14); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.62rem; letter-spacing: 1px;">
+                    PLAYER
+                </span>
+            {% endif %}
+        </div>
         <button type="button" class="btn-close btn-close-white d-md-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Close"></button>
     </div>
 
     <div class="offcanvas-body d-flex flex-column justify-content-between p-3 flex-grow-1">
+        <!-- Navegacion -->
         <ul class="nav nav-pills flex-column gap-2 mb-auto w-100">
             <li class="nav-item">
                 <div id="btn-show-dashboard" class="sidebar-link active nav-link text-white d-flex align-items-center gap-2 p-2 rounded-3" style="cursor: pointer;" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu">
@@ -28,7 +41,7 @@
             </li>
             <li class="nav-item">
                 <div id="btn-show-profile" class="sidebar-link nav-link text-white-50 d-flex align-items-center gap-2 p-2 rounded-3" style="cursor: pointer;" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu">
-                    <i class="bi bi-person-badge"></i> Mi Perfil Pro
+                    <i class="bi bi-person-badge"></i> {% if usuario.role_type == 'coach' %}Perfil del Coach{% else %}Mi Perfil Pro{% endif %}
                 </div>
             </li>
             <li class="nav-item">
@@ -38,7 +51,7 @@
             </li>
             <li class="nav-item">
                 <div id="btn-show-attendance" class="sidebar-link nav-link text-white-50 d-flex align-items-center gap-2 p-2 rounded-3" style="cursor: pointer;" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu">
-                    <i class="bi bi-clock-history"></i> Historial Asistencias
+                    <i class="bi bi-clock-history"></i> {% if usuario.role_type == 'coach' %}Roster y Asistencias{% else %}Historial Asistencias{% endif %}
                 </div>
             </li>
             <li class="nav-item">
@@ -48,15 +61,23 @@
             </li>
         </ul>
 
+        <!-- Usuario -->
         <div class="border-top border-secondary border-opacity-25 pt-3 mt-3 w-100">
             {% if usuario %}
-            <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background-color: rgba(255, 255, 255, 0.05);">
-                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; min-width: 38px; font-size: 0.85rem;">
-                    {{ usuario.username|slice:":2"|upper }}
+            <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background-color: rgba(255, 255, 255, 0.05); border: 1px solid {% if usuario.role_type == 'coach' %}rgba(245, 158, 11, 0.25){% else %}rgba(59, 130, 246, 0.25){% endif %};">
+                <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold overflow-hidden" style="width: 38px; height: 38px; min-width: 38px; background-color: #1e293b; border: 2px solid {% if usuario.role_type == 'coach' %}#f59e0b{% else %}#3b82f6{% endif %}; font-size: 0.85rem;">
+                    {% if usuario.player_profile.avatar %}
+                        <img src="{{ usuario.player_profile.avatar.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center;">{{ usuario.username|slice:":2"|upper }}</span>
+                    {% else %}
+                        {{ usuario.username|slice:":2"|upper }}
+                    {% endif %}
                 </div>
                 <div class="overflow-hidden">
                     <h6 class="text-white mb-0 text-truncate" style="font-size: 0.85rem;">{{ usuario.username }}</h6>
-                    <small class="text-white-50 text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">{{ usuario.role_type }}</small>
+                    <small class="fw-bold text-uppercase font-monospace" style="font-size: 0.65rem; letter-spacing: 0.8px; color: {% if usuario.role_type == 'coach' %}#fbbf24{% else %}#60a5fa{% endif %};">
+                        {{ usuario.role_type }}
+                    </small>
                 </div>
             </div>
             {% endif %}

@@ -4,7 +4,7 @@
   "pk": 1,
   "fields": {
     "name": "9z Team",
-    "region": "latam",
+    "region": "LATAM",
     "logo_url": "/static/images/logos/9z.png",
     "global_rank": 2,
     "created_at": "2026-06-19T05:46:33.672Z"
@@ -15,7 +15,7 @@
   "pk": 2,
   "fields": {
     "name": "FaZe Clan",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/FaZeClan.png",
     "global_rank": 1,
     "created_at": "2026-06-19T05:48:45.812Z"
@@ -26,7 +26,7 @@
   "pk": 3,
   "fields": {
     "name": "Team Liquid",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/TeamLiquid.png",
     "global_rank": 3,
     "created_at": "2026-06-19T05:53:37.263Z"
@@ -37,7 +37,7 @@
   "pk": 4,
   "fields": {
     "name": "LOUD",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/LOUD.png",
     "global_rank": 4,
     "created_at": "2026-06-19T05:54:13.093Z"
@@ -48,7 +48,7 @@
   "pk": 5,
   "fields": {
     "name": "FURIA",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/FURIA.png",
     "global_rank": 5,
     "created_at": "2026-06-19T05:55:33.308Z"
@@ -59,7 +59,7 @@
   "pk": 6,
   "fields": {
     "name": "Black Dragons",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/BlackDragons.png",
     "global_rank": 6,
     "created_at": "2026-06-19T05:55:53.360Z"
@@ -70,7 +70,7 @@
   "pk": 7,
   "fields": {
     "name": "Ninjas in Pyjamas",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/Ninjas in Pyjamas.png",
     "global_rank": 7,
     "created_at": "2026-06-19T06:00:45.185Z"
@@ -81,7 +81,7 @@
   "pk": 8,
   "fields": {
     "name": "Imperial Esports",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/Imperial Esports.png",
     "global_rank": 8,
     "created_at": "2026-06-19T06:01:10.661Z"
@@ -92,7 +92,7 @@
   "pk": 9,
   "fields": {
     "name": "Fluxo W7M",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/Fluxo W7M.png",
     "global_rank": 9,
     "created_at": "2026-06-19T06:01:29.994Z"
@@ -103,7 +103,7 @@
   "pk": 10,
   "fields": {
     "name": "LOS",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/LOS.png",
     "global_rank": 10,
     "created_at": "2026-06-19T06:01:48.041Z"
@@ -114,7 +114,7 @@
   "pk": 11,
   "fields": {
     "name": "INTZ",
-    "region": "br",
+    "region": "BR",
     "logo_url": "/static/images/logos/INTZ.png",
     "global_rank": 11,
     "created_at": "2026-06-19T06:02:05.269Z"
