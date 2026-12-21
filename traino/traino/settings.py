@@ -111,6 +111,7 @@ DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (
 SERVER_EMAIL = EMAIL_HOST_USER
 
 SITE_URL = os.environ.get('SITE_URL', '').rstrip('/')
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
 
 # CSRF
 CSRF_TRUSTED_ORIGINS = [

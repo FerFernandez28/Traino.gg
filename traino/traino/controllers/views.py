@@ -1,6 +1,8 @@
 import datetime
 import calendar
 import json
+import urllib.request
+import urllib.error
 import secrets
 import pandas as pd
 import os  # para poder leer variables de entorno - .env
@@ -738,15 +740,20 @@ def google_login(request):
 # fabricante de tokens seguros
 signer = TimestampSigner()
 
+# fabricante de tokens seguros
+signer = TimestampSigner()
+
 def solicitar_recuperacion(request):
     if request.method == 'POST':
         email_web = request.POST.get('email', '').strip()
         usuario = User.objects.filter(email__iexact=email_web).first()
-        
+
         if not usuario:
             print(f"=== RESET DEBUG ===: No existe usuario con email '{email_web}'")
         elif not usuario.email:
             print(f"=== RESET DEBUG ===: El usuario '{usuario.username}' no tiene email")
+        elif not settings.BREVO_API_KEY or not settings.EMAIL_HOST_USER:
+            print("=== ERROR BREVO ===: Falta BREVO_API_KEY o EMAIL_HOST_USER")
         else:
             token = signer.sign(str(usuario.id))
             reset_path = f"/reset/{token}/"
@@ -754,7 +761,7 @@ def solicitar_recuperacion(request):
                 reset_link = f"{settings.SITE_URL}{reset_path}"
             else:
                 reset_link = request.build_absolute_uri(reset_path)
-            
+
             asunto = 'Traino.GG - Recuperación de Acceso'
             html_message = f"""
             <div style="background-color: #0f172a; color: white; padding: 30px; font-family: sans-serif; text-align: center; border-radius: 10px;">
@@ -766,22 +773,37 @@ def solicitar_recuperacion(request):
             </div>
             """
             plain_message = f"Usuario {usuario.username}, ingresá acá para restablecer tu contraseña (caduca en 1 hora): {reset_link}"
-            
+
+            # envia el mail por la API de Brevo (puerto 443)
+            payload = {
+                "sender": {"name": "Traino Esports", "email": settings.EMAIL_HOST_USER},
+                "to": [{"email": usuario.email, "name": usuario.username}],
+                "subject": asunto,
+                "htmlContent": html_message,
+                "textContent": plain_message,
+            }
+
+            req = urllib.request.Request(
+                "https://api.brevo.com/v3/smtp/email",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "accept": "application/json",
+                    "api-key": settings.BREVO_API_KEY,
+                    "content-type": "application/json",
+                },
+                method="POST",
+            )
+
             try:
-                enviados = send_mail(
-                    asunto, 
-                    plain_message, 
-                    settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER, 
-                    [usuario.email], 
-                    html_message=html_message, 
-                    fail_silently=False
-                )
-                print(f"=== RESET DEBUG ===: Enviados={enviados} a {usuario.email}")
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    print(f"=== RESET DEBUG ===: Mail enviado por Brevo (status {resp.status}) a {usuario.email}")
+            except urllib.error.HTTPError as e:
+                print(f"=== ERROR BREVO ===: {e.code} - {e.read().decode('utf-8', errors='ignore')}")
             except Exception as e:
-                print(f"=== ERROR CRÍTICO SMTP ===: {type(e).__name__}: {e}")
-                
+                print(f"=== ERROR BREVO ===: {type(e).__name__}: {e}")
+
         return redirect('password_reset_done')
-    
+
     return render(request, 'password_reset.html')
 
 def recuperacion_enviada(request):
