@@ -1,6 +1,7 @@
 import datetime
 import calendar
 import json
+import secrets
 import pandas as pd
 import os  # para poder leer variables de entorno - .env
 import random
@@ -699,7 +700,7 @@ def google_login(request):
             base_username = email.split('@')[0]
             
             # Buscar primero por email para evitar q se mezlcen cuentas
-            usuario = User.objects.filter(email=email).first()
+            usuario = User.objects.filter(email__iexact=email).first()
             
             if not usuario:
                 # evitar username duplicado en la BD
@@ -710,7 +711,7 @@ def google_login(request):
                     name=nombre,
                     username=base_username,
                     email=email,
-                    password=make_password('login_seguro_google_2026'), 
+                    password=make_password(secrets.token_urlsafe(32)), 
                     role_type='player'
                 )
                 
@@ -742,9 +743,17 @@ def solicitar_recuperacion(request):
         email_web = request.POST.get('email', '').strip()
         usuario = User.objects.filter(email__iexact=email_web).first()
         
-        if usuario and usuario.email:
+        if not usuario:
+            print(f"=== RESET DEBUG ===: No existe usuario con email '{email_web}'")
+        elif not usuario.email:
+            print(f"=== RESET DEBUG ===: El usuario '{usuario.username}' no tiene email")
+        else:
             token = signer.sign(str(usuario.id))
-            reset_link = f"http://localhost:8000/reset/{token}/"
+            reset_path = f"/reset/{token}/"
+            if settings.SITE_URL:
+                reset_link = f"{settings.SITE_URL}{reset_path}"
+            else:
+                reset_link = request.build_absolute_uri(reset_path)
             
             asunto = 'Traino.GG - Recuperación de Acceso'
             html_message = f"""
@@ -756,19 +765,20 @@ def solicitar_recuperacion(request):
                 <p style="margin-top: 30px; font-size: 12px; color: #64748b;">Si no solicitaste este cambio, ignorá este mensaje.</p>
             </div>
             """
-            plain_message = strip_tags(html_message)
+            plain_message = f"Usuario {usuario.username}, ingresá acá para restablecer tu contraseña (caduca en 1 hora): {reset_link}"
             
             try:
-                send_mail(
+                enviados = send_mail(
                     asunto, 
                     plain_message, 
-                    settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else settings.EMAIL_HOST_USER, 
+                    settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER, 
                     [usuario.email], 
                     html_message=html_message, 
                     fail_silently=False
                 )
+                print(f"=== RESET DEBUG ===: Enviados={enviados} a {usuario.email}")
             except Exception as e:
-                print(f"=== ERROR CRÍTICO SMTP ===: {e}")
+                print(f"=== ERROR CRÍTICO SMTP ===: {type(e).__name__}: {e}")
                 
         return redirect('password_reset_done')
     
@@ -788,8 +798,8 @@ def confirmar_recuperacion(request, token):
     error = None # guardamos mensajes de error
     
     if request.method == 'POST':
-        nueva_clave = request.POST.get('new_password')
-        confirmar_clave = request.POST.get('confirm_password')
+        nueva_clave = request.POST.get('new_password', '')
+        confirmar_clave = request.POST.get('confirm_password', '')
 
         # primero validamos que las dos contraseñas coincidan
         if nueva_clave != confirmar_clave:
