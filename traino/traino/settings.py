@@ -90,6 +90,7 @@ STORAGES = {
     },
 }
 STATICFILES_DIRS = [BASE_DIR / 'traino' / 'static']
+WHITENOISE_USE_FINDERS = True
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
